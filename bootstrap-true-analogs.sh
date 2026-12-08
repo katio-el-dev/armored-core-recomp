@@ -1,0 +1,141 @@
+#!/usr/bin/env bash
+# Build the optional True Analogs runtime from a patched disc.
+# The PPF patch and the patched disc/EXE are NOT distributed with this repo.
+# See docs/TRUE_ANALOGS.md.
+set -euo pipefail
+
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+CONFIG="$ROOT/config/true-analogs.toml"
+BUILD_DIR="${BUILD_DIR:-$ROOT/build-trueanalogs}"
+GEN_DIR="$ROOT/generated-trueanalogs"
+JOBS="${JOBS:-$( (nproc 2>/dev/null || echo 6) )}"
+[ "$JOBS" -gt 6 ] && JOBS=6
+PROFILE="${PROFILE:-REFERENCE}"
+DISC=""
+CLEAN=0
+SKIP_BUILD=0
+
+usage() {
+    cat <<EOF
+Usage: ./bootstrap-true-analogs.sh --disc <patched cue> [options]
+
+  --disc PATH       Patched Armored Core (USA) cue/bin (True Analogs PPF)
+  --build-dir DIR   Build directory (default: build-trueanalogs)
+  --jobs N          Parallel compile jobs (default: min(nproc, 6))
+  --profile NAME    Execution profile: REFERENCE (default) or ENHANCED
+  --clean           Remove the build directory before configuring
+  --skip-build      Generate game C only; do not compile the runtime
+  -h, --help        Show this help
+
+The patch and the patched disc/EXE are third-party and are not distributed
+with this repository. Prepare them from your own legally dumped Track 01.
+EOF
+}
+
+while [ $# -gt 0 ]; do
+    case "$1" in
+        --disc)       DISC="${2:?--disc requires a path}"; shift 2 ;;
+        --build-dir)  BUILD_DIR="${2:?--build-dir requires a path}"; shift 2 ;;
+        --jobs|-j)    JOBS="${2:?--jobs requires a number}"; shift 2 ;;
+        --profile)    PROFILE="${2:?--profile requires a name}"; shift 2 ;;
+        --clean)      CLEAN=1; shift ;;
+        --skip-build) SKIP_BUILD=1; shift ;;
+        -h|--help)    usage; exit 0 ;;
+        *) echo "unknown argument: $1" >&2; usage; exit 2 ;;
+    esac
+done
+
+case "$JOBS" in
+    ''|*[!0-9]*) echo "error: --jobs must be a positive integer." >&2; exit 2 ;;
+esac
+[ "$JOBS" -gt 0 ] || { echo "error: --jobs must be a positive integer." >&2; exit 2; }
+export CMAKE_BUILD_PARALLEL_LEVEL="$JOBS"
+BUILD_DIR="$(realpath -m "$BUILD_DIR")"
+GEN_DIR="$(realpath -m "$GEN_DIR")"
+
+if [ -z "$DISC" ]; then
+    if [ -f "$ROOT/.disc-path-trueanalogs" ]; then
+        DISC="$(cat "$ROOT/.disc-path-trueanalogs")"
+    elif [ -f "$ROOT/disc/trueanalogs/Armored Core (USA) [TrueAnalogs].cue" ]; then
+        DISC="$ROOT/disc/trueanalogs/Armored Core (USA) [TrueAnalogs].cue"
+    else
+        echo "error: no patched disc given. Use --disc <patched cue>." >&2
+        usage
+        exit 2
+    fi
+fi
+
+DISC="$(realpath "$DISC")"
+[ -f "$DISC" ] || { echo "error: patched disc not found: $DISC" >&2; exit 2; }
+
+command -v python3 >/dev/null || { echo "error: python3 not found." >&2; exit 2; }
+[ -f "$CONFIG" ] || { echo "error: config not found: $CONFIG" >&2; exit 2; }
+
+if [ ! -f "$ROOT/psxrecomp/psxrecomp_cli.py" ] || [ ! -f "$ROOT/recomp-ui/recomp_ui.cmake" ]; then
+    echo "==> Initializing submodules"
+    git -C "$ROOT" submodule update --init --recursive
+fi
+
+if [ "$CLEAN" -eq 1 ]; then
+    echo "==> Removing $BUILD_DIR"
+    rm -rf "$BUILD_DIR"
+fi
+
+mkdir -p "$ROOT/disc/trueanalogs"
+
+# Reuse the system toolchain when complete; otherwise let the CLI fetch the
+# pinned cmake-clang-v1 pack.
+TOOLCHAIN_ARGS=()
+if command -v cmake >/dev/null 2>&1 && command -v ninja >/dev/null 2>&1 \
+   && command -v clang >/dev/null 2>&1 && command -v clang++ >/dev/null 2>&1; then
+    TOOLCHAIN_ARGS=(--no-toolchain-download)
+fi
+
+echo "==> Generating True Analogs C (patched disc)"
+GEN_ARGS=(generate --config "$CONFIG" --project-root "$ROOT" --disc "$DISC")
+GEN_ARGS+=("${TOOLCHAIN_ARGS[@]}")
+python3 "$ROOT/psxrecomp/psxrecomp_cli.py" "${GEN_ARGS[@]}"
+
+PATCHED_EXE="$ROOT/disc/trueanalogs/SCUS_941.82"
+if [ -f "$PATCHED_EXE" ]; then
+    SHA="$(sha256sum "$PATCHED_EXE" | awk '{print $1}')"
+    KNOWN_V153="e7fe7b20b8b385b6372764798dac8f14185d5a51db5cbef94104265c1ecb47f9"
+    if [ "$SHA" = "$KNOWN_V153" ]; then
+        echo "==> Patched EXE matches VanLaser v1.53 (SCUS-94182)."
+    else
+        echo "warning: patched EXE SHA-256 does not match VanLaser v1.53." >&2
+        echo "  expected $KNOWN_V153" >&2
+        echo "  got      $SHA" >&2
+        echo "  The build may work, but it is not the verified patch revision." >&2
+    fi
+fi
+
+printf '%s\n' "$DISC" > "$ROOT/.disc-path-trueanalogs"
+
+if [ "$SKIP_BUILD" -eq 1 ]; then
+    echo "==> Generated. Build skipped (--skip-build)."
+    exit 0
+fi
+
+echo "==> Building True Analogs runtime ($PROFILE, -j$JOBS)"
+python3 "$ROOT/psxrecomp/psxrecomp_cli.py" rebuild \
+    --config "$CONFIG" --project-root "$ROOT" \
+    --build-dir "$BUILD_DIR" --no-pgo \
+    --cmake-extra="-DPSX_EXECUTION_PROFILE=$PROFILE" \
+    --cmake-extra="-DPSX_GAME_C_DIR=$GEN_DIR" \
+    --cmake-extra="-DPSX_STAGED_GAME_CONFIG=$CONFIG" \
+    "${TOOLCHAIN_ARGS[@]}"
+
+EXE="$BUILD_DIR/Armored_Core_Recompiled"
+if [ ! -x "$EXE" ]; then
+    echo "error: build finished but $EXE is missing." >&2
+    exit 1
+fi
+
+echo
+echo "Done. Launch with:"
+if [ "$BUILD_DIR" = "$ROOT/build-trueanalogs" ]; then
+    echo "  ./run-true-analogs.sh"
+else
+    echo "  ./run-true-analogs.sh --build-dir \"$BUILD_DIR\""
+fi

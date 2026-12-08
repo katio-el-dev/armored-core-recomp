@@ -71,6 +71,20 @@ regiones/revisiones se rechazan. Véase [docs/DISCS.md](docs/DISCS.md).
 5. Compila el runtime en `build/`.
 6. Guarda la ruta del disco para `run.sh`.
 
+## True Analogs (opcional)
+
+Build opcional basado en el parche PPF True Analogs de VanLaser, de terceros.
+El parche y el disco/EXE parcheados no se incluyen; prepare un cue parcheado
+desde su propio volcado.
+
+```sh
+./bootstrap-true-analogs.sh --disc "/ruta/Armored Core (USA) [TrueAnalogs].cue"
+./run-true-analogs.sh
+```
+
+Usa `generated-trueanalogs/` y `build-trueanalogs/`; el build stock no se toca.
+Requiere mando. Véase [docs/es/TRUE_ANALOGS.md](docs/es/TRUE_ANALOGS.md).
+
 ## Documentación
 
 Documentación detallada en español:
@@ -82,6 +96,7 @@ Documentación detallada en español:
 - [Estado y FAQ](docs/es/STATUS_AND_FAQ.md)
 - [Legal y licencias](docs/es/LEGAL.md)
 - [Documentación del framework](docs/es/FRAMEWORK_DOCS.md)
+- [True Analogs (opcional)](docs/es/TRUE_ANALOGS.md)
 - [Notas de la versión v0.1.0](docs/es/RELEASE_NOTES_v0.1.0.md)
 
 Versiones originales en inglés: [docs/](docs/).

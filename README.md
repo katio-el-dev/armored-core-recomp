@@ -69,6 +69,20 @@ regions/revisions are rejected. See [docs/DISCS.md](docs/DISCS.md).
 5. Builds the runtime into `build/`.
 6. Saves the disc path for `run.sh`.
 
+## True Analogs (optional)
+
+Optional build based on VanLaser's third-party True Analogs PPF patch. The
+patch and the patched disc/EXE are not included; prepare a patched cue from
+your own dump first.
+
+```sh
+./bootstrap-true-analogs.sh --disc "/path/to/Armored Core (USA) [TrueAnalogs].cue"
+./run-true-analogs.sh
+```
+
+It uses `generated-trueanalogs/` and `build-trueanalogs/`; the stock build is
+untouched. Requires a gamepad. See [docs/TRUE_ANALOGS.md](docs/TRUE_ANALOGS.md).
+
 ## Documentation
 
 - [Getting started](docs/GETTING_STARTED.md)
@@ -78,6 +92,7 @@ regions/revisions are rejected. See [docs/DISCS.md](docs/DISCS.md).
 - [Status and FAQ](docs/STATUS_AND_FAQ.md)
 - [Legal and licenses](docs/LEGAL.md)
 - [Framework documentation index](docs/FRAMEWORK_DOCS.md)
+- [True Analogs (optional)](docs/TRUE_ANALOGS.md)
 - [Release notes v0.1.0](docs/RELEASE_NOTES_v0.1.0.md)
 
 Spanish translations: [docs/es/](docs/es/).

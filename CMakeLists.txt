@@ -11,13 +11,26 @@ endif()
 
 project(ArmoredCoreRecomp LANGUAGES C CXX)
 
+# Stock build: generated/. Optional True Analogs build: generated-trueanalogs/.
+# Keeping the directory in a cache variable ensures the patched build never
+# links the stock translation.
+set(PSX_GAME_C_DIR "${CMAKE_CURRENT_SOURCE_DIR}/generated" CACHE PATH
+    "Directory containing the recompiled game C")
+set(PSX_STAGED_GAME_CONFIG "${CMAKE_CURRENT_SOURCE_DIR}/game.toml" CACHE FILEPATH
+    "game.toml staged next to the runtime")
+if(NOT EXISTS "${PSX_STAGED_GAME_CONFIG}")
+    message(FATAL_ERROR
+        "Staged game config not found: ${PSX_STAGED_GAME_CONFIG}")
+endif()
+
 # The recompiled game code is never committed: it is generated from the
 # player's own disc. Fail early with a clear instruction instead of a cryptic
 # missing-source error.
-if(NOT EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/generated/SCUS_941.82_dispatch.c")
+if(NOT EXISTS "${PSX_GAME_C_DIR}/SCUS_941.82_dispatch.c")
     message(FATAL_ERROR
-        "Game C is missing (generated/).\n"
-        "Run ./bootstrap.sh --disc <your Armored Core (USA) dump> first.\n"
+        "Game C is missing in ${PSX_GAME_C_DIR}.\n"
+        "Run ./bootstrap.sh --disc <your dump> (stock) or\n"
+        "./bootstrap-true-analogs.sh --disc <patched cue> (True Analogs).\n"
         "The recompiled game code is not distributed with this repository.")
 endif()
 
@@ -54,23 +67,28 @@ psxrecomp_add_game_runtime(psx-runtime
     # player count: game.toml declares players = 1. MAX_PLAYERS 1 compiles
     # g_players[1] and runtime/src/main.cpp:19095 (psx_debug_menu_host_json)
     # reads g_players[1] unguarded -- out of bounds on any single-player build.
-    # Committed game C (psxrecomp_cli.py generate; git add generated). Release
-    # CI configures with -DPSXRECOMP_REQUIRE_GAME_C=ON so a checkout without
-    # it fails instead of building a setup host.
-    GEN_MARKER "generated/SCUS_941.82_dispatch.c"
-    GEN_FULL_GLOB "generated/SCUS_941.82_full_*.c"
+    # Locally generated game C (bootstrap.sh / bootstrap-true-analogs.sh).
+    # Release CI configures with -DPSXRECOMP_REQUIRE_GAME_C=ON so a checkout
+    # without it fails instead of building a setup host.
+    GEN_MARKER "${PSX_GAME_C_DIR}/SCUS_941.82_dispatch.c"
+    GEN_FULL_GLOB "${PSX_GAME_C_DIR}/SCUS_941.82_full_*.c"
     CODEGEN_SETUP_SOURCES "${CMAKE_CURRENT_SOURCE_DIR}/codegen_setup.c"
 )
 
-# Stage runtime configs next to the exe for direct build/ launches. Only copy
-# files that exist -- never fail POST_BUILD when game_options.toml is absent.
-foreach(_PSX_RUNTIME_CONFIG game.toml game_options.toml)
-    if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/${_PSX_RUNTIME_CONFIG}")
-        add_custom_command(TARGET psx-runtime POST_BUILD
-            COMMAND ${CMAKE_COMMAND} -E copy_if_different
-                "${CMAKE_CURRENT_SOURCE_DIR}/${_PSX_RUNTIME_CONFIG}"
-                "$<TARGET_FILE_DIR:psx-runtime>/${_PSX_RUNTIME_CONFIG}"
-            COMMENT "Staging ${_PSX_RUNTIME_CONFIG}"
-            VERBATIM)
-    endif()
-endforeach()
+# Stage the selected game config as game.toml next to the exe. The stock build
+# uses ./game.toml; the True Analogs build uses config/true-analogs.toml.
+add_custom_command(TARGET psx-runtime POST_BUILD
+    COMMAND ${CMAKE_COMMAND} -E copy_if_different
+        "${PSX_STAGED_GAME_CONFIG}"
+        "$<TARGET_FILE_DIR:psx-runtime>/game.toml"
+    COMMENT "Staging game.toml"
+    VERBATIM)
+
+if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/game_options.toml")
+    add_custom_command(TARGET psx-runtime POST_BUILD
+        COMMAND ${CMAKE_COMMAND} -E copy_if_different
+            "${CMAKE_CURRENT_SOURCE_DIR}/game_options.toml"
+            "$<TARGET_FILE_DIR:psx-runtime>/game_options.toml"
+        COMMENT "Staging game_options.toml"
+        VERBATIM)
+endif()

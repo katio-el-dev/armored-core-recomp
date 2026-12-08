@@ -20,9 +20,11 @@ SCPH*.BIN
 
 # Locally generated game code (created by bootstrap.sh from YOUR disc)
 /generated/
+/generated-trueanalogs/
 
-# Disc path saved by bootstrap.sh
+# Disc paths saved by the bootstrap scripts
 /.disc-path
+/.disc-path-trueanalogs
 
 # Analysis / captures (never commit disc content)
 /analysis/
