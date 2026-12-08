@@ -9,6 +9,9 @@ actions.
 The patch and the patched disc/EXE are not distributed. The plugin is MIT and
 lives in this repository (`src/ac6_controls.c`).
 
+> **Development status:** this profile and the project are under active
+> development, built with AI agents under human review. Expect changes.
+
 ## Requirements
 
 - A True Analogs patched disc prepared from your own dump. See

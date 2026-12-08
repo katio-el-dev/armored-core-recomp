@@ -22,6 +22,12 @@
 
 Esto es un bring-up temprano, no un port terminado. Espere asperezas.
 
+## Desarrollo
+
+Este proyecto se desarrolla con agentes de IA bajo revisión humana y está en
+desarrollo activo. La lista verificada de arriba es la superficie estable
+actual; el resto puede cambiar sin aviso.
+
 ## FAQ
 
 **¿Necesito una BIOS?**

@@ -18,3 +18,7 @@ Third-party components:
   See recomp-ui/LICENSE.
 - OpenBIOS binary shipped with the psxrecomp framework: MIT License
   (PCSX-Redux authors). See psxrecomp/bios/OpenBIOS.LICENSE.
+
+The optional True Analogs profile references a third-party PPF patch by
+VanLaser (https://github.com/VanLaser/analog-controls-for-armored-core-ps2).
+The patch and patched data are not distributed with this repository.
