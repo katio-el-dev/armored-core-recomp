@@ -110,8 +110,8 @@ AC6 trigger plugin:
 ```
 
 It reuses `generated-trueanalogs/` and builds `build-kbm-controls/`. WASD moves,
-the mouse aims, LMB fires, RMB boosts, MMB uses the blade and F changes weapon.
-No gamepad is required. See [docs/KBM_CONTROLS.md](docs/KBM_CONTROLS.md).
+the mouse aims, LMB fires, RMB uses the blade, LShift boosts and R changes
+weapon. No gamepad is required. See [docs/KBM_CONTROLS.md](docs/KBM_CONTROLS.md).
 
 ## Documentation
 

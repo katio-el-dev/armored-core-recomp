@@ -11,8 +11,8 @@ Usage: ./run-kbm-controls.sh [options] [runtime flags...]
   --build-dir DIR    Build directory (default: build-kbm-controls)
   -h, --help         Show this help
 
-Keyboard + mouse profile: WASD moves, mouse aims, LMB fires, RMB boosts,
-MMB uses the blade, F changes weapon. The first LMB in combat captures the
+Keyboard + mouse profile: WASD moves, mouse aims, LMB fires, RMB uses the
+blade, LShift boosts, R changes weapon. The first LMB in combat captures the
 pointer; Escape releases it. The launcher is skipped by default; pass
 --launcher to show it.
 
@@ -71,7 +71,7 @@ LAUNCH_ARGS=(--no-launcher)
 [ "$LAUNCHER" -eq 1 ] && LAUNCH_ARGS=(--launcher)
 echo "Keyboard + mouse: $EXE"
 echo "Disc:             $DISC"
-echo "Mapping:          WASD move, mouse aim, LMB fire, RMB boost, MMB blade, F change."
+echo "Mapping:          WASD move, mouse aim, LMB fire, RMB blade, LShift boost, R change weapon."
 echo "Capture:          first LMB in combat captures; Escape releases."
 echo "Patch:            third-party; not distributed. See docs/KBM_CONTROLS.md"
 exec ./Armored_Core_Recompiled \

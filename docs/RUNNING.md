@@ -80,9 +80,9 @@ treat keyboard as the tested path.
 
 The optional `kbm-controls` profile uses its own layout in
 `build-kbm-controls/keybinds.ini`: arrows drive the D-pad and menus, WASD
-drives the left stick, the mouse drives the right stick, LMB fires, RMB boosts,
-MMB uses the blade and F changes weapon. The first LMB press in combat captures
-the pointer; Escape releases it. See [KBM_CONTROLS.md](KBM_CONTROLS.md).
+drives the left stick, the mouse drives the right stick, LMB fires, RMB uses
+the blade, LShift boosts and R changes weapon. The first LMB press in combat
+captures the pointer; Escape releases it. See [KBM_CONTROLS.md](KBM_CONTROLS.md).
 
 Mouse sensitivity is set before launching the profile:
 

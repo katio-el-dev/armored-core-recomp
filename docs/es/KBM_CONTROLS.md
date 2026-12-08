@@ -74,9 +74,10 @@ acepta `--disc`, `--build-dir` y los flags del runtime de
 | W / A / S / D | Stick izquierdo | Mover y strafe |
 | Mouse | Stick derecho | Giro/pitch de cámara |
 | LMB | R2 → Square (plugin AC6) | FIRE |
-| RMB | L2 → Cross (plugin AC6) | BOOST |
-| MMB | R1 → Circle (plugin AC6) | BLADE |
-| F | L1 → Triangle (plugin AC6) | CAMBIAR ARMA |
+| RMB | R1 → Circle (plugin AC6) | BLADE / cuerpo a cuerpo |
+| LShift | L2 → Cross (plugin AC6) | BOOST / dash |
+| R | L1 → Triangle (plugin AC6) | CAMBIAR ARMA |
+| MMB | — | Libre; asígnelo en `keybinds.ini` si quiere |
 | Espacio | Cross | Confirmar / boost alternativo |
 | Retroceso | Circle | Cancelar / blade alternativo |
 | Z | Square | Disparo alternativo |
@@ -90,12 +91,18 @@ el D-pad, no los sticks; WASD mueve el stick izquierdo durante el gameplay. Los
 bindings del stick derecho quedan deliberadamente en `None`: el plugin de mouse
 los controla, y una pulsación nativa del stick derecho libera la captura.
 
+El plugin AC6 traduce R1/L1/L2/R2 a botones de cara del juego; `keybinds.ini`
+elige qué tecla o botón del mouse los pulsa. Para cambiar una acción, edite las
+líneas `l1`/`l2`/`r1`/`r2` de `build-kbm-controls/keybinds.ini` y reinicie, o
+use la página Controls del lanzador. El bootstrap nunca sobrescribe un archivo
+existente; bórrelo para reinstalar la plantilla.
+
 ## Captura del mouse
 
 - El **primer LMB en combate** captura el puntero; ese clic se consume y no
   dispara.
-- Tras la captura, LMB dispara, RMB hace boost, MMB usa el blade y F cambia de
-  arma.
+- Tras la captura, LMB dispara, RMB usa el blade, LShift hace boost y R cambia
+  de arma.
 - **Escape** libera el puntero. La pérdida de foco, un menú del host y una
   pulsación nativa del stick derecho también la liberan.
 - La captura persiste entre menús, cinemáticas y Start mientras la salida está

@@ -73,9 +73,10 @@ accepts `--disc`, `--build-dir` and the runtime flags in
 | W / A / S / D | Left stick | Move and strafe |
 | Mouse | Right stick | Camera turn/pitch |
 | LMB | R2 → Square (AC6 plugin) | FIRE |
-| RMB | L2 → Cross (AC6 plugin) | BOOST |
-| MMB | R1 → Circle (AC6 plugin) | BLADE |
-| F | L1 → Triangle (AC6 plugin) | CHANGE WEAPON |
+| RMB | R1 → Circle (AC6 plugin) | BLADE / melee |
+| LShift | L2 → Cross (AC6 plugin) | BOOST / dash |
+| R | L1 → Triangle (AC6 plugin) | CHANGE WEAPON |
+| MMB | — | Free; bind it in `keybinds.ini` if wanted |
 | Space | Cross | Confirm / boost alternative |
 | Backspace | Circle | Cancel / blade alternative |
 | Z | Square | Fire alternative |
@@ -89,11 +90,17 @@ D-pad, not the sticks; WASD drives the left stick during gameplay. The
 right-stick bindings are deliberately `None`: the mouse policy owns them, and
 a native right-stick press releases capture.
 
+The AC6 plugin maps R1/L1/L2/R2 to guest face buttons; `keybinds.ini` chooses
+the physical key or mouse button that presses them. To remap an action, edit
+the `l1`/`l2`/`r1`/`r2` lines in `build-kbm-controls/keybinds.ini` and restart,
+or use the launcher's Controls page. The bootstrap never overwrites an existing
+file; delete it to reinstall the template.
+
 ## Mouse capture
 
 - The **first LMB press in combat** captures the pointer; that click is
   consumed and does not fire.
-- After capture, LMB fires, RMB boosts, MMB uses the blade and F changes
+- After capture, LMB fires, RMB uses the blade, LShift boosts and R changes
   weapon.
 - **Escape** releases the pointer. Focus loss, a host menu and a native
   right-stick press also release it.

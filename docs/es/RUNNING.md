@@ -82,9 +82,9 @@ teclado como la ruta probada.
 
 El perfil opcional `kbm-controls` usa su propio layout en
 `build-kbm-controls/keybinds.ini`: las flechas llevan el D-pad y los menús, WASD
-lleva el stick izquierdo, el mouse lleva el stick derecho, LMB dispara, RMB hace
-boost, MMB usa el blade y F cambia de arma. El primer LMB en combate captura el
-puntero; Escape lo libera. Véase [KBM_CONTROLS.md](KBM_CONTROLS.md).
+lleva el stick izquierdo, el mouse lleva el stick derecho, LMB dispara, RMB usa
+el blade, LShift hace boost y R cambia de arma. El primer LMB en combate captura
+el puntero; Escape lo libera. Véase [KBM_CONTROLS.md](KBM_CONTROLS.md).
 
 La sensibilidad del mouse se fija antes de lanzar el perfil:
 
