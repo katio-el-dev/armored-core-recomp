@@ -1,3 +1,5 @@
+**English** | [Español](es/TROUBLESHOOTING.md)
+
 # Troubleshooting
 
 Before asking, collect:

@@ -1,3 +1,5 @@
+**English** | [Español](es/LEGAL.md)
+
 # Legal and licenses
 
 This is an unofficial fan project. It is not affiliated with, endorsed by or

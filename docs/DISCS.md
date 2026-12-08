@@ -1,3 +1,5 @@
+**English** | [Español](es/DISCS.md)
+
 # Disc formats and verification
 
 Only **Armored Core (USA)**, serial **SCUS-94182**, is supported. The

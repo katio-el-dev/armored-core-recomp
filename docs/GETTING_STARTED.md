@@ -1,3 +1,5 @@
+**English** | [Español](es/GETTING_STARTED.md)
+
 # Getting started
 
 This guide takes you from a clean Linux machine to the title screen using your

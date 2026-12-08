@@ -1,3 +1,5 @@
+**English** | [Español](es/RUNNING.md)
+
 # Running, controls, saves and BIOS
 
 ## Launch

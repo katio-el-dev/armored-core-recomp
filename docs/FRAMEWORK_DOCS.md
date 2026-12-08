@@ -1,3 +1,5 @@
+**English** | [Español](es/FRAMEWORK_DOCS.md)
+
 # Framework documentation
 
 `psxrecomp` and `recomp-ui` are submodules. A relative link such as

@@ -1,3 +1,5 @@
+**English** | [Español](es/STATUS_AND_FAQ.md)
+
 # Status and FAQ
 
 ## Verified in this cut

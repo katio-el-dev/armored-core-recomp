@@ -73,15 +73,17 @@ regiones/revisiones se rechazan. Véase [docs/DISCS.md](docs/DISCS.md).
 
 ## Documentación
 
-La documentación detallada está en inglés por ahora:
+Documentación detallada en español:
 
-- [Getting started](docs/GETTING_STARTED.md)
-- [Disc formats and verification](docs/DISCS.md)
-- [Running, controls, saves, BIOS](docs/RUNNING.md)
-- [Troubleshooting](docs/TROUBLESHOOTING.md)
-- [Status and FAQ](docs/STATUS_AND_FAQ.md)
-- [Legal and licenses](docs/LEGAL.md)
-- [Framework documentation index](docs/FRAMEWORK_DOCS.md)
+- [Primeros pasos](docs/es/GETTING_STARTED.md)
+- [Formatos de disco y verificación](docs/es/DISCS.md)
+- [Ejecución, controles, partidas y BIOS](docs/es/RUNNING.md)
+- [Solución de problemas](docs/es/TROUBLESHOOTING.md)
+- [Estado y FAQ](docs/es/STATUS_AND_FAQ.md)
+- [Legal y licencias](docs/es/LEGAL.md)
+- [Documentación del framework](docs/es/FRAMEWORK_DOCS.md)
+
+Versiones originales en inglés: [docs/](docs/).
 
 ## Legal
 

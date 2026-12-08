@@ -79,6 +79,8 @@ regions/revisions are rejected. See [docs/DISCS.md](docs/DISCS.md).
 - [Legal and licenses](docs/LEGAL.md)
 - [Framework documentation index](docs/FRAMEWORK_DOCS.md)
 
+Spanish translations: [docs/es/](docs/es/).
+
 ## Legal
 
 This is an unofficial fan project, not affiliated with FromSoftware or Sony.
