@@ -22,9 +22,12 @@ plantilla de teclas de este repositorio son MIT.
   `game_entry` en el frame 98.
 - P1 permanece en el teclado y un mando conectado queda aparcado en P2
   (`p2_device = "auto"`).
-- La captura del mouse en juego, la sensibilidad y el mapeo completo de misión
-  aún necesitan una prueba interactiva; el runtime headless inhibe la política
-  de mouse.
+- Ejecución en ventana: 8320 frames, salida por cierre de ventana, 55,96 %
+  nativo, 0 instrucciones sin soporte y 0 break vectors. El estado del pad en
+  debug mostró la política de mouse moviendo el stick derecho de P1 mientras el
+  mando de P2 permanecía centrado.
+- La dirección de cámara, la sensibilidad y el mapeo completo de botones aún
+  necesitan confirmación del usuario; este perfil es experimental.
 
 ## Requisitos
 

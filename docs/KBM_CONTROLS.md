@@ -22,8 +22,11 @@ keybind template in this repository are MIT.
   `game_entry` at frame 98.
 - P1 stays on the keyboard with a connected pad parked on P2
   (`p2_device = "auto"`).
-- In-game mouse capture, sensitivity and the full mission mapping still need an
-  interactive test; the headless runtime inhibits the mouse policy.
+- Windowed run: 8320 frames, exit via window close, 55.96% native, 0
+  unsupported instructions and 0 break vectors. The debug pad state showed the
+  mouse policy driving P1's right stick while the P2 gamepad stayed neutral.
+- Qualitative camera direction, sensitivity and the full button mapping still
+  need user confirmation; this is an experimental profile.
 
 ## Requirements
 
