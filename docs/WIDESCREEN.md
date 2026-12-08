@@ -6,6 +6,9 @@ Status: **experimental research branch**. `main` keeps the stock 4:3 profiles.
 This branch is not merged and 16:9 is **not accepted yet**. 21:9 is only a
 runtime selector; it has not been evaluated.
 
+> **Development status:** this branch is AI-assisted research and is under
+> active development. Expect changes; it is not merged.
+
 The branch starts from `main` at the `v0.3.0` release commit and carries the
 widescreen profile, the aspect mod and these notes. The generated code and
 builds are gitignored; rebuild them with `bootstrap-widescreen.sh`.

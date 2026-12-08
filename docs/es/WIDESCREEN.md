@@ -6,6 +6,9 @@ Estado: **rama de investigación experimental**. `main` mantiene los perfiles
 stock en 4:3. Esta rama no está fusionada y el 16:9 **aún no está aceptado**.
 21:9 es solo un selector de runtime; no se ha evaluado.
 
+> **Estado de desarrollo:** esta rama es investigación asistida por IA y está
+> en desarrollo activo. Espere cambios; no está fusionada.
+
 La rama parte de `main` en el commit del release `v0.3.0` y contiene el perfil
 widescreen, el mod de aspecto y estas notas. El C generado y los builds están
 ignorados por git; se regeneran con `bootstrap-widescreen.sh`.
