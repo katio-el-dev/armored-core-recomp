@@ -97,7 +97,7 @@ Documentación detallada en español:
 - [Legal y licencias](docs/es/LEGAL.md)
 - [Documentación del framework](docs/es/FRAMEWORK_DOCS.md)
 - [True Analogs (opcional)](docs/es/TRUE_ANALOGS.md)
-- [Notas de la versión v0.1.0](docs/es/RELEASE_NOTES_v0.1.0.md)
+- [Notas de la versión v0.2.0](docs/es/RELEASE_NOTES_v0.2.0.md)
 
 Versiones originales en inglés: [docs/](docs/).
 

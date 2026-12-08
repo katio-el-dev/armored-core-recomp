@@ -93,7 +93,7 @@ untouched. Requires a gamepad. See [docs/TRUE_ANALOGS.md](docs/TRUE_ANALOGS.md).
 - [Legal and licenses](docs/LEGAL.md)
 - [Framework documentation index](docs/FRAMEWORK_DOCS.md)
 - [True Analogs (optional)](docs/TRUE_ANALOGS.md)
-- [Release notes v0.1.0](docs/RELEASE_NOTES_v0.1.0.md)
+- [Release notes v0.2.0](docs/RELEASE_NOTES_v0.2.0.md)
 
 Spanish translations: [docs/es/](docs/es/).
 
