@@ -11,6 +11,10 @@ en este repositorio (`src/ac6_controls.c`).
 > **Estado de desarrollo:** este perfil y el proyecto están en desarrollo
 > activo, construidos con agentes de IA bajo revisión humana. Espere cambios.
 
+Para teclado y mouse, véase [KBM_CONTROLS.md](KBM_CONTROLS.md). El perfil AC6
+está pensado para mando; el perfil KBM añade apuntado con mouse y layout WASD
+sobre el mismo plugin de gatillos.
+
 ## Requisitos
 
 - Un disco parcheado True Analogs preparado desde su propio volcado. Véase

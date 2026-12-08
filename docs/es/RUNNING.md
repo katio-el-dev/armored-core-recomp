@@ -78,6 +78,23 @@ reasignar.
 El framework soporta mandos, pero no se verificaron en este corte; trate el
 teclado como la ruta probada.
 
+### Perfil de teclado y mouse
+
+El perfil opcional `kbm-controls` usa su propio layout en
+`build-kbm-controls/keybinds.ini`: las flechas llevan el D-pad y los menús, WASD
+lleva el stick izquierdo, el mouse lleva el stick derecho, LMB dispara, RMB hace
+boost, MMB usa el blade y F cambia de arma. El primer LMB en combate captura el
+puntero; Escape lo libera. Véase [KBM_CONTROLS.md](KBM_CONTROLS.md).
+
+La sensibilidad del mouse se fija antes de lanzar el perfil:
+
+```sh
+PSX_KBM_MOUSE_SENS=0.02 PSX_KBM_MOUSE_TAU_MS=120 ./run-kbm-controls.sh
+```
+
+Los valores por defecto son `0.01` unidades de stick por cuenta del mouse y un
+decaimiento de `120 ms`.
+
 ## Partidas
 
 Las tarjetas de memoria y las opciones viven en `build/saves/` por defecto

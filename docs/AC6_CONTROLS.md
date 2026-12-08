@@ -12,6 +12,10 @@ lives in this repository (`src/ac6_controls.c`).
 > **Development status:** this profile and the project are under active
 > development, built with AI agents under human review. Expect changes.
 
+For keyboard and mouse, see [KBM_CONTROLS.md](KBM_CONTROLS.md). The AC6 profile
+is gamepad-oriented; the KBM profile adds mouse look and a WASD layout on top
+of the same trigger plugin.
+
 ## Requirements
 
 - A True Analogs patched disc prepared from your own dump. See

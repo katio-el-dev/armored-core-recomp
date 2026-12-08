@@ -1,0 +1,178 @@
+**English** | [Español](es/KBM_CONTROLS.md)
+
+# Keyboard and mouse controls (optional, fourth profile)
+
+This is an optional fourth profile: **True Analogs** (VanLaser's third-party
+patch), the AC6-style trigger plugin, and a local relative-mouse-aim plugin.
+It reuses the same patched EXE and generated C as the True Analogs and AC6
+profiles; the stock build is untouched.
+
+The patch and the patched disc/EXE are not distributed. The plugins and the
+keybind template in this repository are MIT.
+
+> **Development status:** this profile and the project are under active
+> development, built with AI agents under human review. Expect changes.
+
+## Status (2026-12-08)
+
+- Build: `bootstrap-kbm-controls.sh` succeeds and reuses
+  `generated-trueanalogs/`.
+- Headless boot: `local.ac6-controls.pad` and `local.kbm-controls.mouse`
+  activate; P1 reports `type=1` (DualShock) and `analog=true`; the game reaches
+  `game_entry` at frame 98.
+- P1 stays on the keyboard with a connected pad parked on P2
+  (`p2_device = "auto"`).
+- In-game mouse capture, sensitivity and the full mission mapping still need an
+  interactive test; the headless runtime inhibits the mouse policy.
+
+## Requirements
+
+- A True Analogs patched disc prepared from your own dump. See
+  [TRUE_ANALOGS.md](TRUE_ANALOGS.md).
+- Linux x86-64, the same requirements as the stock build.
+- A keyboard and a mouse. No gamepad is required; this profile is designed for
+  the keyboard seat, not for a physical controller.
+- P1 must present an analog DualShock: `config/kbm-controls.toml` sets
+  `default_mode = "analog"` and `lock_mode = true`. The runtime's default P1
+  device is the keyboard. If the launcher asks, choose **Keyboard**.
+- The profile keeps P1 on the keyboard and parks a connected gamepad on the
+  unused P2 seat (`p1_device = "keyboard"`, `p2_device = "auto"`), so a pad
+  cannot take over the right stick or block mouse capture. A saved
+  `settings.toml` still overrides these defaults: choose Keyboard for P1 and
+  Auto/none for P2 in the launcher if needed.
+
+## Build
+
+```sh
+./bootstrap-kbm-controls.sh --disc "/path/to/Armored Core (USA) [TrueAnalogs].cue"
+```
+
+It reuses `generated-trueanalogs/` (same patched EXE), builds
+`build-kbm-controls/`, and installs `config/kbm-keybinds.ini` as
+`build-kbm-controls/keybinds.ini` **only if that file does not exist**. Delete
+`build-kbm-controls/keybinds.ini` to reinstall the KBM layout.
+
+## Run
+
+```sh
+./run-kbm-controls.sh
+```
+
+The launcher is skipped by default. Pass `--launcher` to show it. The script
+accepts `--disc`, `--build-dir` and the runtime flags in
+[RUNNING.md](RUNNING.md#run-flags); `-h`/`--help` prints its usage.
+
+## Mapping
+
+| Input | Guest input | Action |
+|---|---|---|
+| Arrow keys | D-pad | Menus and fallback |
+| W / A / S / D | Left stick | Move and strafe |
+| Mouse | Right stick | Camera turn/pitch |
+| LMB | R2 → Square (AC6 plugin) | FIRE |
+| RMB | L2 → Cross (AC6 plugin) | BOOST |
+| MMB | R1 → Circle (AC6 plugin) | BLADE |
+| F | L1 → Triangle (AC6 plugin) | CHANGE WEAPON |
+| Space | Cross | Confirm / boost alternative |
+| Backspace | Circle | Cancel / blade alternative |
+| Z | Square | Fire alternative |
+| V | Triangle | Change alternative |
+| Return | Start | Start / pause |
+| Right Shift | Select | Select |
+| Escape | host | Release mouse capture |
+
+Only player 1. The arrows stay on the D-pad because the game's menus read the
+D-pad, not the sticks; WASD drives the left stick during gameplay. The
+right-stick bindings are deliberately `None`: the mouse policy owns them, and
+a native right-stick press releases capture.
+
+## Mouse capture
+
+- The **first LMB press in combat** captures the pointer; that click is
+  consumed and does not fire.
+- After capture, LMB fires, RMB boosts, MMB uses the blade and F changes
+  weapon.
+- **Escape** releases the pointer. Focus loss, a host menu and a native
+  right-stick press also release it.
+- Capture persists across menus, cutscenes and Start while output is suspended,
+  so re-entering combat does not require another click.
+- Menus and the attract demo keep the stock pad: mouse motion does not move
+  anything there.
+
+If you release capture, the next LMB press recaptures and does not fire; press
+it again to fire.
+
+## Sensitivity
+
+The plugin reads these environment variables at activation:
+
+| Variable | Default | Meaning |
+|---|---|---|
+| `PSX_KBM_MOUSE_SENS` | `0.01` | Stick units per mouse count |
+| `PSX_KBM_MOUSE_TAU_MS` | `120` | Decay time constant in milliseconds |
+| `PSX_KBM_MOUSE_INVERT_Y` | `0` | `1` inverts vertical look |
+
+Example:
+
+```sh
+PSX_KBM_MOUSE_SENS=0.02 ./run-kbm-controls.sh
+PSX_KBM_MOUSE_SENS=0.005 PSX_KBM_MOUSE_TAU_MS=200 ./run-kbm-controls.sh
+```
+
+The activation line reports the effective values:
+
+```
+psxrecomp: KBM mouse look active (P1, True Analogs; sens=0.010 tau=120ms)
+```
+
+## What it does not do
+
+- No free-look: the True Analogs right stick is turn/pitch rate, not a free
+  camera or mouse-look absolute aim.
+- No gamepad support in this profile. Use the True Analogs or AC6 profile for
+  a physical controller.
+- P1 only; offline only; recorded replays are broken by the True Analogs patch.
+- The combat detector is the same signature/timer used by the AC6 plugin.
+  Garage and arena are unverified; on doubt the plugins return the stock pad.
+- No separate left/right weapons, quick boost, assault boost or weapon bays.
+- HUD prompts keep the PSX buttons; the plugin does not rewrite the in-game
+  keymap.
+
+## Technical appendix
+
+### Plugins
+
+- `src/ac6_controls.c` — AC6-style triggers; `local.ac6-controls.pad`.
+- `src/mouse_look.c` — relative mouse aiming; `local.kbm-controls.mouse`.
+- Manifest: `mods/kbm-controls/packages/local.kbm-controls/1.0.0/manifest.toml`.
+- The build passes both sources through `PSX_EXTRA_SOURCES` and the package
+  tree through `PSX_PRELOADED_MODS`.
+
+### Mouse policy
+
+`src/mouse_look.c` registers `psx_mod_set_local_mouse_policy()` with:
+
+- `eligible` = the combat signature at `0x80079524`
+  (`0x27BDFFE8`, `0xAFB00010`, `0x3C108004`) plus a non-zero timer at
+  `0x801A5DC4`; the same check as the AC6 plugin.
+- `event` = accumulate `dx/dy` into a virtual right-stick deflection.
+- `sample` = decay the deflection with `exp(-dt/tau)` and emit
+  `rx = 128 + clamp(mx*127)`, `ry = 128 + clamp(my*127)` (0..255).
+
+It enables `psx_mod_set_local_mouse_persistent_capture(1)` and
+`psx_mod_set_local_mouse_capture_across_transitions(1)`. The runtime owns
+relative capture, event ordering and the host gates; the plugin never writes
+game RAM.
+
+### Keybinds
+
+`config/kbm-keybinds.ini` is the recommended layout. The runtime reads
+`keybinds.ini` next to the executable; the bootstrap copies the template only
+when the build directory has no file yet. The launcher's Controls page can
+rebind the same values live.
+
+## Legal
+
+The True Analogs PPF, patched disc, patched EXE and generated/build outputs are
+third-party/derived and are not distributed. The plugin sources in this repo
+are MIT. See [LEGAL.md](LEGAL.md) and [TRUE_ANALOGS.md](TRUE_ANALOGS.md).
