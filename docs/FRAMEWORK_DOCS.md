@@ -23,6 +23,7 @@ not in the parent tree. Use the pinned URLs below.
 - [Run report: start](https://github.com/RetroPortingToolKit/psxrecomp/blob/36c2e27e335c8b946ed1d73fcd5ab585305ccd8b/docs/RUN_REPORT_START.md)
 - [Run report: interpreter detail](https://github.com/RetroPortingToolKit/psxrecomp/blob/36c2e27e335c8b946ed1d73fcd5ab585305ccd8b/docs/RUN_REPORT_INTERP_DETAIL.md)
 - [SDL backends](https://github.com/RetroPortingToolKit/psxrecomp/blob/36c2e27e335c8b946ed1d73fcd5ab585305ccd8b/docs/SDL_BACKENDS.md)
+- [Widescreen](https://github.com/RetroPortingToolKit/psxrecomp/blob/36c2e27e335c8b946ed1d73fcd5ab585305ccd8b/docs/WIDESCREEN.md)
 
 ## recomp-ui
 

@@ -95,6 +95,16 @@ Un tercer perfil añade gatillos estilo AC6 sobre True Analogs:
 Reutiliza `generated-trueanalogs/` y compila en `build-ac6-controls/`. Véase
 [docs/es/AC6_CONTROLS.md](docs/es/AC6_CONTROLS.md).
 
+## Investigación de widescreen (rama)
+
+El trabajo 16:9/21:9 es experimental y vive en la rama `feat/widescreen`, no en
+`main`. `main` mantiene los perfiles stock en 4:3.
+
+- [Notas de investigación de widescreen](docs/es/WIDESCREEN.md)
+- `./bootstrap-widescreen.sh --disc "/ruta/Armored Core (USA).cue"`
+- `PSX_WS_ASPECT=16:9 ./run-widescreen.sh`
+- `PSX_WS_ASPECT=21:9 ./run-widescreen.sh`
+
 ## Documentación
 
 Documentación detallada en español:

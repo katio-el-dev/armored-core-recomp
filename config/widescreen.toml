@@ -1,0 +1,79 @@
+# Widescreen test profile — stock base, 16:9.
+#
+# Experimental. The [widescreen] block is generated into the C translation;
+# the stock generated/ stays 4:3. See psxrecomp/docs/WIDESCREEN.md.
+# The a1_sites are static candidates from psxrecomp-analyze; playtest and cut
+# what does not help. 21:9 is a separate runtime aspect test; the framework
+# documents background-coverage limits beyond 16:9.
+
+[game]
+name = "Armored Core"
+id = "SCUS-94182"
+players = 1
+exe = "disc/SCUS_941.82"
+disc = "disc/Armored Core (USA).cue"
+load_address = "0x80011000"
+entry_pc = "0x80011E6C"
+text_size = "0x00029000"
+stack_base = "0x801FFFF0"
+
+[prepare_disc]
+out_dir = "disc"
+bin_name = "Armored Core (USA).bin"
+cue_name = "Armored Core (USA).cue"
+boot_exe = "SCUS_941.82"
+known_sizes = [524759424]
+known_md5 = [
+  "9a1e568c12e921ec51fd65dbe8ed8c53",
+]
+known_sha1 = [
+  "13ca2ba5279ddf6cef410bea1d2184d5afb1c284",
+]
+known_crc32 = [
+  "f0e0806d",
+]
+
+[recompiler]
+seeds = "seeds/ghidra_funcs.txt"
+out_dir = "generated-widescreen"
+strict = true
+
+[runtime]
+window_title = "Armored Core Recompiled (Widescreen)"
+memcard_dir = "saves"
+overlay_cache = true
+
+[video]
+renderer = "opengl"
+# PSX widescreen is mod-owned: this 4:3 value is clamped; the local.widescreen
+# plugin selects the real aspect (PSX_WS_ASPECT, default 16:9).
+aspect_ratio = "4:3"
+
+[controller]
+default_mode = "digital"
+
+[widescreen]
+# Native-wide 16:9 is software-renderer only and does not squash the HUD.
+# This profile uses the projection/squash path, which works on OpenGL and
+# carries the HUD/text correction. See psxrecomp/docs/WIDESCREEN.md.
+native_wide = false
+# Generic 3D gameplay detector for titles without a sprite_tag_funcs helper:
+# a frame that projects GTE vertices is gameplay, so the 3D mission goes wide.
+gte_game_mode = true
+hud_sprt_squash = true
+auto_ui_squash = true
+# "in_place" keeps mid-screen text where the 4:3 layout places it; "edges"
+# re-anchors corner HUD only.
+auto_ui_anchor = "in_place"
+auto_ui_size = "proportional"
+
+[widescreen.cull]
+auto_screen_x = true
+screen_w_imms = ["0x101", "0x103", "0x119"]
+screen_h_imms = ["0x121"]
+a1_sites = [
+  "0x80012768", "0x80012EA4", "0x80013CF8", "0x800143E8",
+  "0x8001451C", "0x800152FC", "0x8001FD2C", "0x80022F44",
+  "0x800240E0", "0x8002C0AC", "0x8002C788", "0x8002DD20",
+  "0x80030570",
+]

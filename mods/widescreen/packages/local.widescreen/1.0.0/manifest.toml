@@ -1,0 +1,23 @@
+format_version = 10
+id = "local.widescreen"
+version = "1.0.0"
+name = "Widescreen aspect"
+author = "armored-core-recomp contributors"
+description = "Selects the fixed display aspect for the experimental widescreen profile (PSX_WS_ASPECT, default 16:9)."
+license = "MIT"
+resolver = "declarative"
+save_compatibility = "shared"
+
+[[target]]
+game_id = "SCUS-94182"
+
+[[feature]]
+id = "widescreen"
+name = "Widescreen aspect"
+description = "Mod-owned fixed display aspect for the widescreen profile."
+group = "Video"
+default_enabled = true
+
+[[plugin]]
+feature = "widescreen"
+id = "local.widescreen.aspect"

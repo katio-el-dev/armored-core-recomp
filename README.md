@@ -93,6 +93,16 @@ A third profile adds AC6-style triggers on top of True Analogs:
 It reuses `generated-trueanalogs/` and builds `build-ac6-controls/`. See
 [docs/AC6_CONTROLS.md](docs/AC6_CONTROLS.md).
 
+## Widescreen research (branch)
+
+The 16:9/21:9 work is experimental and lives on the `feat/widescreen` branch,
+not on `main`. `main` keeps the stock 4:3 profiles.
+
+- [Widescreen research notes](docs/WIDESCREEN.md)
+- `./bootstrap-widescreen.sh --disc "/path/to/Armored Core (USA).cue"`
+- `PSX_WS_ASPECT=16:9 ./run-widescreen.sh`
+- `PSX_WS_ASPECT=21:9 ./run-widescreen.sh`
+
 ## Documentation
 
 - [Getting started](docs/GETTING_STARTED.md)
