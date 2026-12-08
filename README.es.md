@@ -82,6 +82,7 @@ Documentación detallada en español:
 - [Estado y FAQ](docs/es/STATUS_AND_FAQ.md)
 - [Legal y licencias](docs/es/LEGAL.md)
 - [Documentación del framework](docs/es/FRAMEWORK_DOCS.md)
+- [Notas de la versión v0.1.0](docs/es/RELEASE_NOTES_v0.1.0.md)
 
 Versiones originales en inglés: [docs/](docs/).
 

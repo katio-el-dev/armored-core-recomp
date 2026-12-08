@@ -78,6 +78,7 @@ regions/revisions are rejected. See [docs/DISCS.md](docs/DISCS.md).
 - [Status and FAQ](docs/STATUS_AND_FAQ.md)
 - [Legal and licenses](docs/LEGAL.md)
 - [Framework documentation index](docs/FRAMEWORK_DOCS.md)
+- [Release notes v0.1.0](docs/RELEASE_NOTES_v0.1.0.md)
 
 Spanish translations: [docs/es/](docs/es/).
 
