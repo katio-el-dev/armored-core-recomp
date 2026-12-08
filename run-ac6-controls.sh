@@ -3,6 +3,29 @@
 # The patch and the patched disc/EXE are not distributed with this repo.
 set -euo pipefail
 
+usage() {
+    cat <<EOF
+Usage: ./run-ac6-controls.sh [options] [runtime flags...]
+
+  --disc PATH        Patched True Analogs cue (default: saved path)
+  --build-dir DIR    Build directory (default: build-ac6-controls)
+  -h, --help         Show this help
+
+The AC6 controls profile: RT fire, LT boost, R1 blade, L1 change; menus
+untouched. The launcher is shown by default. Runtime flags passed through:
+  --launcher         Force the launcher
+  --no-launcher      Skip the launcher
+  --renderer NAME    software or opengl (default: opengl)
+  --memcard-dir DIR  Memory card directory
+  --bios FILE        Optional retail BIOS (advanced)
+  --headless         Headless diagnostics
+  --debug-port PORT  Debug server port (127.0.0.1)
+  --window-title T   Override the window title
+
+See docs/RUNNING.md for the full table. Other arguments go to the runtime.
+EOF
+}
+
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 BUILD_DIR="${BUILD_DIR:-$ROOT/build-ac6-controls}"
 DISC=""
@@ -12,6 +35,7 @@ while [ $# -gt 0 ]; do
     case "$1" in
         --disc)      DISC="${2:?--disc requires a path}"; shift 2 ;;
         --build-dir) BUILD_DIR="${2:?--build-dir requires a path}"; shift 2 ;;
+        -h|--help)   usage; exit 0 ;;
         *)           PASSTHRU+=("$1"); shift ;;
     esac
 done

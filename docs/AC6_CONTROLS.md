@@ -35,6 +35,9 @@ The launcher may appear so you can map the gamepad. The AC6 controls plugin is
 enabled by default; disable **AC6-style triggers** in Mods to return to the
 stock True Analogs pad.
 
+`run-ac6-controls.sh` accepts `--disc`, `--build-dir` and the runtime flags in
+[RUNNING.md](RUNNING.md#run-flags); `-h`/`--help` prints the script usage.
+
 ## Mapping
 
 | Input | Guest button | AC1 action |

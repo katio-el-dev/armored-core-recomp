@@ -24,6 +24,32 @@ Variantes útiles:
 `./bootstrap.sh --help` para las opciones de compilación; `run.sh` solo
 interpreta `--disc` y `--build-dir`.
 
+## Flags de ejecucion
+
+Todos los scripts de ejecución aceptan `--disc` y `--build-dir` y pasan el
+resto al runtime. `-h`/`--help` imprime la ayuda del script.
+
+| Flag | Significado |
+|---|---|
+| `--disc PATH` | Usar otra imagen de disco |
+| `--build-dir DIR` | Usar otro directorio de build |
+| `--launcher` | Forzar el launcher (anula `--no-launcher`) |
+| `--no-launcher` | Omitir el launcher |
+| `--renderer software\|opengl` | Renderer (por defecto `opengl`) |
+| `--memcard-dir DIR` | Directorio de tarjetas de memoria |
+| `--bios FILE` | BIOS retail opcional (avanzado) |
+| `--headless` | Diagnóstico sin ventana |
+| `--debug-port PORT` | Puerto del servidor de debug (127.0.0.1) |
+| `--window-title T` | Sobrescribir el título de la ventana |
+| `-h`, `--help` | Ayuda del script |
+
+Valores por defecto: `run.sh` omite el launcher y usa `build/`; los scripts
+True Analogs y AC6 usan `build-trueanalogs/` y `build-ac6-controls/` y
+muestran el launcher por defecto.
+
+`--help` no es un flag del runtime: pasarlo directamente a
+`Armored_Core_Recompiled` arranca el juego. Use el `--help` del script.
+
 ## Teclado por defecto
 
 El runtime lee `build/keybinds.ini`. Los valores por defecto son:

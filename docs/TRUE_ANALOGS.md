@@ -73,6 +73,9 @@ Useful variants:
 ./run-true-analogs.sh --launcher
 ```
 
+The script accepts the same run flags as the stock script; see
+[RUNNING.md](RUNNING.md#run-flags). `-h`/`--help` prints the script usage.
+
 ## Do not mix builds
 
 | | Stock | True Analogs |

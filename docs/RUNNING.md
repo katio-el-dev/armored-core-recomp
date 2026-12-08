@@ -23,6 +23,32 @@ Useful variants:
 `run.sh` passes unknown arguments to the runtime. Use `./bootstrap.sh --help`
 for build options; `run.sh` only handles `--disc` and `--build-dir` itself.
 
+## Run flags
+
+All run scripts accept `--disc` and `--build-dir` themselves and pass every
+other argument to the runtime. `-h`/`--help` prints the script usage.
+
+| Flag | Meaning |
+|---|---|
+| `--disc PATH` | Use another disc image |
+| `--build-dir DIR` | Use another build directory |
+| `--launcher` | Force the launcher (overrides `--no-launcher`) |
+| `--no-launcher` | Skip the launcher |
+| `--renderer software\|opengl` | Renderer (default `opengl`) |
+| `--memcard-dir DIR` | Memory card directory |
+| `--bios FILE` | Optional retail BIOS (advanced) |
+| `--headless` | Headless diagnostics |
+| `--debug-port PORT` | Debug server port (127.0.0.1) |
+| `--window-title T` | Override the window title |
+| `-h`, `--help` | Script usage |
+
+Defaults: `run.sh` skips the launcher and uses `build/`; the True Analogs and
+AC6 scripts use `build-trueanalogs/` and `build-ac6-controls/` and show the
+launcher by default.
+
+`--help` is not a runtime flag: passing it directly to
+`Armored_Core_Recompiled` starts the game. Use the script's `--help`.
+
 ## Keyboard defaults
 
 The runtime reads `build/keybinds.ini`. The defaults are:

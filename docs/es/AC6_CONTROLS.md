@@ -35,6 +35,10 @@ Puede aparecer el launcher para mapear el mando. El plugin AC6 está activo por
 defecto; desactive **AC6-style triggers** en Mods para volver al pad True
 Analogs stock.
 
+`run-ac6-controls.sh` acepta `--disc`, `--build-dir` y las flags del runtime
+de [RUNNING.md](RUNNING.md#flags-de-ejecucion); `-h`/`--help` imprime la
+ayuda.
+
 ## Mapeo
 
 | Entrada | Botón invitado | Acción AC1 |
