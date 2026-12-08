@@ -22,18 +22,17 @@ plantilla de teclas de este repositorio son MIT.
   `game_entry` en el frame 98.
 - P1 permanece en el teclado y un mando conectado queda aparcado en P2
   (`p2_device = "auto"`).
-- Ejecución en ventana: 8320 frames, salida por cierre de ventana, 55,96 %
-  nativo, 0 instrucciones sin soporte y 0 break vectors. El estado del pad en
-  debug mostró la política de mouse moviendo el stick derecho de P1 mientras el
-  mando de P2 permanecía centrado.
-- El replay del último run ejercitó disparo (Square), blade (Circle), boost
-  (Cross), mouse look y movimiento WASD; el cambio de arma (Triangle/R) no se
-  observó en ese run.
-- La revisión actual añade captura del puntero en cualquier punto de la ventana
-  (para que el cursor no escape en ventana/borderless) y el macro de doble boost
-  con Espacio; ambos están pendientes de validación interactiva.
-- La dirección de cámara, la sensibilidad y el resto del mapeo aún necesitan
-  confirmación del usuario; este perfil es experimental.
+- Última ejecución en ventana: 11208 frames, salida por cierre de ventana,
+  59,28 % nativo, 0 instrucciones sin soporte y 0 break vectors. El estado del
+  pad en debug mostró la política de mouse moviendo el stick derecho de P1
+  mientras el mando de P2 permanecía centrado.
+- El replay ejercitó disparo (Square), blade (Circle), boost (Cross), mouse
+  look, movimiento WASD, cambio de arma (Triangle/R) y L3 (Espacio). El macro
+  de Espacio produjo pares de Cross separados unos cuatro frames (por ejemplo
+  frames 4722/4726 y 4778/4782).
+- La captura en cualquier pantalla y el macro de doble boost están en este run;
+  falta confirmar si el doble boost dispara el vuelo y validar la sensación de
+  cámara.
 
 ## Requisitos
 

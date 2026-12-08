@@ -22,17 +22,16 @@ keybind template in this repository are MIT.
   `game_entry` at frame 98.
 - P1 stays on the keyboard with a connected pad parked on P2
   (`p2_device = "auto"`).
-- Windowed run: 8320 frames, exit via window close, 55.96% native, 0
+- Latest windowed run: 11208 frames, exit via window close, 59.28% native, 0
   unsupported instructions and 0 break vectors. The debug pad state showed the
   mouse policy driving P1's right stick while the P2 gamepad stayed neutral.
-- Replay analysis of the latest windowed run exercised fire (Square), blade
-  (Circle), boost (Cross), mouse look and WASD movement; weapon change
-  (Triangle/R) was not observed in that run.
-- The current revision adds pointer capture anywhere in the game window (to
-  stop the cursor leaving borderless/windowed sessions) and the Space
-  double-boost macro; both are pending interactive validation.
-- Qualitative camera direction, sensitivity and the remaining button mapping
-  still need user confirmation; this is an experimental profile.
+- Replay analysis exercised fire (Square), blade (Circle), boost (Cross), mouse
+  look, WASD movement, weapon change (Triangle/R) and L3 (Space). The Space
+  macro produced paired Cross presses about four frames apart (for example
+  frames 4722/4726 and 4778/4782).
+- Capture-anywhere and the double-boost macro are in this run; whether the
+  double boost actually triggers flight and the qualitative camera feel still
+  need user confirmation.
 
 ## Requirements
 
