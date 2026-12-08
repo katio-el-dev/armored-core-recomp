@@ -149,4 +149,8 @@ fi
 
 echo
 echo "Done. Launch with:"
-echo "  ./run.sh"
+if [ "$BUILD_DIR" = "$ROOT/build" ]; then
+    echo "  ./run.sh"
+else
+    echo "  ./run.sh --build-dir \"$BUILD_DIR\""
+fi

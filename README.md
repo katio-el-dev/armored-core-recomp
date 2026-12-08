@@ -33,8 +33,8 @@ cd armored-core-recomp
 ```
 
 First run takes roughly 10–30 minutes depending on CPU (about 5–10 on a
-modern 6-core; it compiles ~1.45M lines of generated C). Later runs are
-instant.
+modern 6-core; it compiles ~1.45M lines of generated C). Later runs skip the
+compile; disc verification and code generation are incremental.
 
 Supported inputs:
 
