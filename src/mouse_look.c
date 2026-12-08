@@ -8,11 +8,12 @@
  * This plugin registers the framework's local P1 mouse policy and turns mouse
  * motion into a decaying right-stick deflection. It never writes game RAM.
  *
- * Capture: the first LMB press in combat captures the pointer; Escape releases
- * it. Capture persists across menus/cutscenes while output is suspended, so
- * re-entering combat does not require another click. Only combat is eligible:
- * the same signature/timer used by the AC6 trigger plugin. Menus and the
- * attract demo keep the stock pad and the mouse does not move anything.
+ * Capture: the first LMB press in the game window captures the pointer; Escape
+ * releases it. Capture persists across menus/cutscenes while output is
+ * suspended, so re-entering combat does not require another click. The pointer
+ * stays inside a windowed/borderless session once captured; mouse look only
+ * moves the right stick in combat. Menus and the attract demo keep the stock
+ * pad.
  *
  * Environment:
  *   PSX_KBM_MOUSE_SENS      stick units per mouse count (default 0.01)
@@ -55,7 +56,10 @@ static int combat_active(void)
 static int mouse_eligible(uint32_t native_buttons)
 {
     (void)native_buttons;
-    return combat_active();
+    /* Capture is allowed anywhere in the game window so the pointer cannot
+     * leave a windowed/borderless session. Look output is gated separately by
+     * combat_active() in the event/sample callbacks; menus stay neutral. */
+    return 1;
 }
 
 static void mouse_reset(void)
@@ -75,6 +79,10 @@ static void mouse_event(const PSXModMouseEvent *event)
         mouse_reset();
         break;
     case PSX_MOD_MOUSE_MOTION:
+        if (!combat_active()) {
+            mouse_reset();
+            break;
+        }
         if (!isfinite(event->dx) || !isfinite(event->dy)) break;
         s_mx += event->dx * s_sens;
         s_my += event->dy * s_sens;
@@ -100,6 +108,15 @@ static void mouse_sample(uint64_t now_ns, PSXModMouseOutput *output)
     int rx, ry;
 
     if (!output) return;
+
+    if (!combat_active()) {
+        mouse_reset();
+        output->struct_size = sizeof(*output);
+        output->override_right = 1;
+        output->rx = 128;
+        output->ry = 128;
+        return;
+    }
 
     if (s_have_sample && now_ns > s_last_sample_ns)
         dt_ns = (double)(now_ns - s_last_sample_ns);

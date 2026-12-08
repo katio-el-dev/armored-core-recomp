@@ -2,7 +2,7 @@
 #
 # Reuses the True Analogs translation (same patched EXE) and adds:
 #   - local.ac6-controls.pad: AC6-style triggers during combat only
-#     (LMB fire, RMB blade, LShift boost, R change weapon).
+#     (LMB fire, RMB blade, LShift boost, R change weapon, Space double boost).
 #   - local.kbm-controls.mouse: relative mouse aiming on the right stick.
 # The patch and the patched disc/EXE are NOT distributed with this repository.
 # See docs/KBM_CONTROLS.md.

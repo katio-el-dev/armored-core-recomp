@@ -12,9 +12,9 @@ Usage: ./run-kbm-controls.sh [options] [runtime flags...]
   -h, --help         Show this help
 
 Keyboard + mouse profile: WASD moves, mouse aims, LMB fires, RMB uses the
-blade, LShift boosts, R changes weapon. The first LMB in combat captures the
-pointer; Escape releases it. The launcher is skipped by default; pass
---launcher to show it.
+blade, LShift boosts, R changes weapon, Space double-boosts in combat. The
+first LMB in the game window captures the pointer; Escape releases it. The
+launcher is skipped by default; pass --launcher to show it.
 
 Runtime flags passed through:
   --launcher         Force the launcher
@@ -71,9 +71,10 @@ LAUNCH_ARGS=(--no-launcher)
 [ "$LAUNCHER" -eq 1 ] && LAUNCH_ARGS=(--launcher)
 echo "Keyboard + mouse: $EXE"
 echo "Disc:             $DISC"
-echo "Mapping:          WASD move, mouse aim, LMB fire, RMB blade, LShift boost, R change weapon."
-echo "Capture:          first LMB in combat captures; Escape releases."
+echo "Mapping:          WASD move, mouse aim, LMB fire, RMB blade, LShift boost, R change weapon, Space double boost."
+echo "Capture:          first LMB in the game window captures; mouse look is combat-only; Escape releases."
 echo "Patch:            third-party; not distributed. See docs/KBM_CONTROLS.md"
+export PSX_KBM_DOUBLE_BOOST="${PSX_KBM_DOUBLE_BOOST:-1}"
 exec ./Armored_Core_Recompiled \
     --game "$BUILD_DIR/game.toml" \
     --disc "$DISC" \

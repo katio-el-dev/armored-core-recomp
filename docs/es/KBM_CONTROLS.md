@@ -29,6 +29,9 @@ plantilla de teclas de este repositorio son MIT.
 - El replay del último run ejercitó disparo (Square), blade (Circle), boost
   (Cross), mouse look y movimiento WASD; el cambio de arma (Triangle/R) no se
   observó en ese run.
+- La revisión actual añade captura del puntero en cualquier punto de la ventana
+  (para que el cursor no escape en ventana/borderless) y el macro de doble boost
+  con Espacio; ambos están pendientes de validación interactiva.
 - La dirección de cámara, la sensibilidad y el resto del mapeo aún necesitan
   confirmación del usuario; este perfil es experimental.
 
@@ -81,7 +84,7 @@ acepta `--disc`, `--build-dir` y los flags del runtime de
 | LShift | L2 → Cross (plugin AC6) | BOOST / dash |
 | R | L1 → Triangle (plugin AC6) | CAMBIAR ARMA |
 | MMB | — | Libre; asígnelo en `keybinds.ini` si quiere |
-| Espacio | Cross | Confirmar / boost alternativo |
+| Espacio | Cross (menús) / L3 (combate) | Confirmar en menús; doble boost / volar en combate |
 | Retroceso | Circle | Cancelar / blade alternativo |
 | Z | Square | Disparo alternativo |
 | V | Triangle | Cambio alternativo |
@@ -97,24 +100,42 @@ los controla, y una pulsación nativa del stick derecho libera la captura.
 El plugin AC6 traduce R1/L1/L2/R2 a botones de cara del juego; `keybinds.ini`
 elige qué tecla o botón del mouse los pulsa. Para cambiar una acción, edite las
 líneas `l1`/`l2`/`r1`/`r2` de `build-kbm-controls/keybinds.ini` y reinicie, o
-use la página Controls del lanzador. El bootstrap nunca sobrescribe un archivo
-existente; bórrelo para reinstalar la plantilla.
+use la página Controls del lanzador. Para el doble boost, edite `l3` (y
+mantenga `cross` en la misma tecla si también quiere confirmar menús). El
+bootstrap nunca sobrescribe un archivo existente; bórrelo para reinstalar la
+plantilla.
 
 ## Captura del mouse
 
-- El **primer LMB en combate** captura el puntero; ese clic se consume y no
-  dispara.
+- El **primer LMB en la ventana del juego** captura el puntero; ese clic se
+  consume y no dispara. Así el cursor no se escapa al escritorio en una sesión
+  con ventana o borderless.
+- En combate el mouse capturado mueve la cámara; los menús y el demo de
+  atracción conservan el pad stock y un stick derecho neutro, así que el
+  puntero queda capturado pero nada se mueve.
 - Tras la captura, LMB dispara, RMB usa el blade, LShift hace boost y R cambia
   de arma.
 - **Escape** libera el puntero. La pérdida de foco, un menú del host y una
   pulsación nativa del stick derecho también la liberan.
 - La captura persiste entre menús, cinemáticas y Start mientras la salida está
   suspendida, así que volver al combate no exige otro clic.
-- Los menús y el demo de atracción conservan el pad stock: el mouse no mueve
-  nada allí.
 
 Si libera la captura, el siguiente LMB vuelve a capturar y no dispara; púlselo
 otra vez para disparar.
+
+## Doble boost (Espacio)
+
+El lanzador KBM exporta `PSX_KBM_DOUBLE_BOOST=1`; el plugin AC6 vigila la
+entrada virtual L3 en combate. Espacio está enlazado dos veces en
+`keybinds.ini`: `cross` mantiene el confirm de menús y `l3` es la entrada del
+macro.
+
+En combate, una pulsación de Espacio emite dos pulsos de Cross (0–30 ms pulsado,
+30–60 ms liberado, 60–110 ms pulsado) y suprime el Cross directo de la misma
+tecla. Suelte y vuelva a pulsar para otro doble boost; mantener Espacio no lo
+repite. En menús el plugin está inactivo, así que Espacio conserva su binding
+Cross y confirma. Para remapearlo, cambie `l3`; mantenga `cross` en la misma
+tecla si quiere que el mismo botón confirme menús.
 
 ## Sensibilidad
 
@@ -152,6 +173,8 @@ psxrecomp: KBM mouse look active (P1, True Analogs; sens=0.010 tau=120ms)
   pad stock.
 - Sin armas izquierda/derecha separadas, quick boost, assault boost ni weapon
   bays.
+- El doble boost es un macro fijo de dos pulsos, no una acción separada del
+  juego; su timing puede necesitar ajuste en otros builds o parches.
 - El HUD conserva los botones PSX; el plugin no reescribe el keymap interno del
   juego.
 
@@ -169,17 +192,36 @@ psxrecomp: KBM mouse look active (P1, True Analogs; sens=0.010 tau=120ms)
 
 `src/mouse_look.c` registra `psx_mod_set_local_mouse_policy()` con:
 
-- `eligible` = firma de combate en `0x80079524`
-  (`0x27BDFFE8`, `0xAFB00010`, `0x3C108004`) más el temporizador no nulo en
-  `0x801A5DC4`; la misma comprobación que el plugin AC6.
-- `event` = acumula `dx/dy` en una deflexión virtual del stick derecho.
-- `sample` = decae la deflexión con `exp(-dt/tau)` y emite
+- `eligible` = la captura se permite en cualquier punto de la ventana del
+  juego, para que el puntero no escape de una sesión con ventana o borderless.
+  La política sigue controlando foco, menús del host y una pulsación nativa del
+  stick derecho.
+- `event` / `sample` = salida solo en combate. Fuera de combate el plugin limpia
+  el acumulador y emite el stick derecho neutro; el puntero sigue capturado.
+- En combate, `event` acumula `dx/dy` en una deflexión virtual del stick
+  derecho; `sample` la decae con `exp(-dt/tau)` y emite
   `rx = 128 + clamp(mx*127)`, `ry = 128 + clamp(my*127)` (0..255).
 
 Activa `psx_mod_set_local_mouse_persistent_capture(1)` y
 `psx_mod_set_local_mouse_capture_across_transitions(1)`. El runtime controla la
 captura relativa, el orden de eventos y las compuertas del host; el plugin
 nunca escribe RAM del juego.
+
+### Doble boost
+
+`src/ac6_controls.c` lee `PSX_KBM_DOUBLE_BOOST` al activarse; el script de
+lanzamiento KBM lo exporta como `1`, y el perfil AC6 no lo define. En combate,
+una pulsación de la entrada virtual L3 se convierte en dos pulsos de Cross:
+
+- 0–30 ms: Cross pulsado
+- 30–60 ms: Cross liberado
+- 60–110 ms: Cross pulsado
+- después de 110 ms: liberado
+
+El Cross directo de la misma tecla se suprime, así que Espacio no envía además
+un boost simple. Mantener la tecla no repite el macro; suelte y vuelva a pulsar.
+`keybinds.ini` enlaza `cross = Space` para confirmar menús y `l3 = Space` para el
+macro; el plugin está inactivo en menús.
 
 ### Teclas
 

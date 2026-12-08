@@ -112,8 +112,9 @@ gatillos AC6:
 ```
 
 Reutiliza `generated-trueanalogs/` y compila en `build-kbm-controls/`. WASD
-mueve, el mouse apunta, LMB dispara, RMB usa el blade, LShift hace boost y R
-cambia de arma. No hace falta mando. Véase
+mueve, el mouse apunta, LMB dispara, RMB usa el blade, LShift hace boost, R
+cambia de arma y Espacio hace doble boost en combate. Haga un clic para capturar
+el puntero y mantenerlo dentro de la ventana. No hace falta mando. Véase
 [docs/es/KBM_CONTROLS.md](docs/es/KBM_CONTROLS.md).
 
 ## Documentación

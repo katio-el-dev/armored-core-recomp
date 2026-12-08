@@ -17,18 +17,24 @@
  *   R1      -> ACTION/SWORD  (guest Circle)
  *   L1      -> CHANGE WEAPON (guest Triangle)
  *
+ * Optional KBM extension: with PSX_KBM_DOUBLE_BOOST=1, the virtual L3 input
+ * emits two Cross pulses (double boost); the KBM keybinds put Space on L3.
+ *
  * The left/right sticks keep their True Analogs behavior. Physical L1/R1
  * strafe is suppressed in combat; the left stick handles strafe. The plugin
  * only transforms the pad frame; it does not write game RAM.
  */
 
 #include "mod_plugins.h"
+#include "psx_sdl.h"
 
 #include <stdint.h>
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 
 /* PSX pad bits, active-low (0 = pressed). */
+#define PAD_L3       0x0002u
 #define PAD_L2       0x0100u
 #define PAD_R2       0x0200u
 #define PAD_L1       0x0400u
@@ -48,6 +54,21 @@
 
 static int s_lt_held;
 static int s_rt_held;
+/* Optional KBM double boost: L3 is a virtual macro input, enabled by the KBM
+ * launcher through PSX_KBM_DOUBLE_BOOST. The AC6 profile leaves it unset. */
+static int s_db_enabled;
+static int s_db_l3_prev;
+static int s_db_active;
+static uint64_t s_db_start_ns;
+
+static uint64_t now_ns(void)
+{
+#if defined(PSX_SDL3)
+    return SDL_GetTicksNS();
+#else
+    return (uint64_t)SDL_GetTicks() * 1000000ull;
+#endif
+}
 
 static int combat_active(void)
 {
@@ -77,7 +98,14 @@ static int held(int level, int *state)
 
 static int ac6_transform(const PSXModPadFrame *frame, PSXModPadOutput *out)
 {
-    if (!combat_active()) return 0;  /* menu/demo: stock pad */
+    const int l3 = (frame->buttons & PAD_L3) == 0;
+    const int l3_edge = l3 && !s_db_l3_prev;
+    s_db_l3_prev = l3;
+
+    if (!combat_active()) {  /* menu/demo: stock pad */
+        s_db_active = 0;
+        return 0;
+    }
 
     const int lt = trigger_level(frame, PSX_MOD_PAD_HOST_LT,
                                  frame->host_lt, PAD_L2);
@@ -85,6 +113,36 @@ static int ac6_transform(const PSXModPadFrame *frame, PSXModPadOutput *out)
                                  frame->host_rt, PAD_R2);
     const int lt_down = held(lt, &s_lt_held);
     const int rt_down = held(rt, &s_rt_held);
+
+    /* Double boost: a press of the virtual L3 input emits two Cross pulses.
+     * The direct Cross bit from the same key is suppressed; LShift/L2 can
+     * still override the release phase below. 0-30 ms press, 30-60 ms
+     * release, 60-110 ms press. Holding the key after the macro does not
+     * repeat it; release and press again to fire a new double boost. */
+    if (s_db_enabled) {
+        int db_cross = 0;
+        if (l3_edge) {
+            s_db_active = 1;
+            s_db_start_ns = now_ns();
+        }
+        if (s_db_active) {
+            const uint64_t elapsed = now_ns() - s_db_start_ns;
+            if (elapsed < 30ull * 1000000ull) {
+                db_cross = 1;
+            } else if (elapsed < 60ull * 1000000ull) {
+                db_cross = 0;
+            } else if (elapsed < 110ull * 1000000ull) {
+                db_cross = 1;
+            } else {
+                s_db_active = 0;
+                db_cross = 0;
+            }
+        }
+        if (s_db_active || l3) {
+            out->buttons |= PAD_CROSS | PAD_L3;
+            if (db_cross) out->buttons &= ~PAD_CROSS;
+        }
+    }
 
     /* The right stick drives look through the True Analogs patch; the
      * physical triggers must not also press LOOK UP/DOWN. */
@@ -108,6 +166,12 @@ static int ac6_transform(const PSXModPadFrame *frame, PSXModPadOutput *out)
 static void ac6_activate(void)
 {
     PSXModPadTransform transform;
+    const char *db = getenv("PSX_KBM_DOUBLE_BOOST");
+
+    s_db_enabled = db && *db && strcmp(db, "0") != 0;
+    s_db_l3_prev = 0;
+    s_db_active = 0;
+
     memset(&transform, 0, sizeof transform);
     transform.struct_size = sizeof transform;
     transform.allowed_types =
@@ -120,6 +184,8 @@ static void ac6_activate(void)
         return;
     }
     fprintf(stdout, "psxrecomp: AC6 controls active (P1, True Analogs)\n");
+    if (s_db_enabled)
+        fprintf(stdout, "psxrecomp: KBM double boost active (L3 -> Cross x2)\n");
     fflush(stdout);
 }
 
