@@ -15,6 +15,8 @@ while [ $# -gt 0 ]; do
     esac
 done
 
+BUILD_DIR="$(realpath -m "$BUILD_DIR")"
+
 if [ -z "$DISC" ] && [ -f "$ROOT/.disc-path" ]; then
     DISC="$(cat "$ROOT/.disc-path")"
 fi

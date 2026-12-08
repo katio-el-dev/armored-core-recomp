@@ -41,6 +41,13 @@ while [ $# -gt 0 ]; do
     esac
 done
 
+case "$JOBS" in
+    ''|*[!0-9]*) echo "error: --jobs must be a positive integer." >&2; exit 2 ;;
+esac
+[ "$JOBS" -gt 0 ] || { echo "error: --jobs must be a positive integer." >&2; exit 2; }
+export CMAKE_BUILD_PARALLEL_LEVEL="$JOBS"
+BUILD_DIR="$(realpath -m "$BUILD_DIR")"
+
 if [ -z "$DISC" ]; then
     if [ -f "$ROOT/.disc-path" ]; then
         DISC="$(cat "$ROOT/.disc-path")"
@@ -103,11 +110,21 @@ if [ "$SKIP_HASH" -eq 1 ]; then
     echo "==> Boot EXE identity verified (SCUS-94182)."
 fi
 
+# Use the system toolchain when it is complete; otherwise let the CLI download
+# the pinned cmake-clang-v1 pack. This avoids a needless download on machines
+# that already have cmake/ninja/clang.
+TOOLCHAIN_ARGS=()
+if command -v cmake >/dev/null 2>&1 && command -v ninja >/dev/null 2>&1 \
+   && command -v clang >/dev/null 2>&1 && command -v clang++ >/dev/null 2>&1; then
+    TOOLCHAIN_ARGS=(--no-toolchain-download)
+fi
+
 echo "==> Generating recompiled game C (reads your disc locally)"
 GEN_ARGS=(generate --config "$ROOT/game.toml" --project-root "$ROOT" --disc "$DISC")
 if [ "$SKIP_HASH" -eq 1 ]; then
     GEN_ARGS+=(--skip-hash-check)
 fi
+GEN_ARGS+=("${TOOLCHAIN_ARGS[@]}")
 python3 "$ROOT/psxrecomp/psxrecomp_cli.py" "${GEN_ARGS[@]}"
 
 printf '%s\n' "$DISC" > "$ROOT/.disc-path"
@@ -121,7 +138,8 @@ echo "==> Building runtime ($PROFILE, -j$JOBS). First build takes 20-40 minutes.
 python3 "$ROOT/psxrecomp/psxrecomp_cli.py" rebuild \
     --config "$ROOT/game.toml" --project-root "$ROOT" \
     --build-dir "$BUILD_DIR" --no-pgo \
-    --cmake-extra="-DPSX_EXECUTION_PROFILE=$PROFILE"
+    --cmake-extra="-DPSX_EXECUTION_PROFILE=$PROFILE" \
+    "${TOOLCHAIN_ARGS[@]}"
 
 EXE="$BUILD_DIR/Armored_Core_Recompiled"
 if [ ! -x "$EXE" ]; then
