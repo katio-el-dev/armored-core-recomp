@@ -26,8 +26,11 @@ plantilla de teclas de este repositorio son MIT.
   nativo, 0 instrucciones sin soporte y 0 break vectors. El estado del pad en
   debug mostró la política de mouse moviendo el stick derecho de P1 mientras el
   mando de P2 permanecía centrado.
-- La dirección de cámara, la sensibilidad y el mapeo completo de botones aún
-  necesitan confirmación del usuario; este perfil es experimental.
+- El replay del último run ejercitó disparo (Square), blade (Circle), boost
+  (Cross), mouse look y movimiento WASD; el cambio de arma (Triangle/R) no se
+  observó en ese run.
+- La dirección de cámara, la sensibilidad y el resto del mapeo aún necesitan
+  confirmación del usuario; este perfil es experimental.
 
 ## Requisitos
 

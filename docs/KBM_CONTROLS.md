@@ -25,8 +25,11 @@ keybind template in this repository are MIT.
 - Windowed run: 8320 frames, exit via window close, 55.96% native, 0
   unsupported instructions and 0 break vectors. The debug pad state showed the
   mouse policy driving P1's right stick while the P2 gamepad stayed neutral.
-- Qualitative camera direction, sensitivity and the full button mapping still
-  need user confirmation; this is an experimental profile.
+- Replay analysis of the latest windowed run exercised fire (Square), blade
+  (Circle), boost (Cross), mouse look and WASD movement; weapon change
+  (Triangle/R) was not observed in that run.
+- Qualitative camera direction, sensitivity and the remaining button mapping
+  still need user confirmation; this is an experimental profile.
 
 ## Requirements
 
