@@ -104,7 +104,7 @@ It reuses `generated-trueanalogs/` and builds `build-ac6-controls/`. See
 - [Framework documentation index](docs/FRAMEWORK_DOCS.md)
 - [True Analogs (optional)](docs/TRUE_ANALOGS.md)
 - [AC6-style controls (optional)](docs/AC6_CONTROLS.md)
-- [Release notes v0.2.0](docs/RELEASE_NOTES_v0.2.0.md)
+- [Release notes v0.3.0](docs/RELEASE_NOTES_v0.3.0.md)
 
 Spanish translations: [docs/es/](docs/es/).
 

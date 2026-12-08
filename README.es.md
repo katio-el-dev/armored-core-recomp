@@ -108,7 +108,7 @@ Documentación detallada en español:
 - [Documentación del framework](docs/es/FRAMEWORK_DOCS.md)
 - [True Analogs (opcional)](docs/es/TRUE_ANALOGS.md)
 - [Controles estilo AC6 (opcional)](docs/es/AC6_CONTROLS.md)
-- [Notas de la versión v0.2.0](docs/es/RELEASE_NOTES_v0.2.0.md)
+- [Notas de la versión v0.3.0](docs/es/RELEASE_NOTES_v0.3.0.md)
 
 Versiones originales en inglés: [docs/](docs/).
 
