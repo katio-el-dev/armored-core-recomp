@@ -8,6 +8,9 @@ plugin pequeño de runtime que traduce los gatillos físicos a acciones de AC1.
 El parche y el disco/EXE parcheados no se distribuyen. El plugin es MIT y vive
 en este repositorio (`src/ac6_controls.c`).
 
+> **Estado de desarrollo:** este perfil y el proyecto están en desarrollo
+> activo, construidos con agentes de IA bajo revisión humana. Espere cambios.
+
 ## Requisitos
 
 - Un disco parcheado True Analogs preparado desde su propio volcado. Véase

@@ -23,6 +23,12 @@ referencia, gameplay completo, tarjetas de memoria entre sesiones, sesiones
 largas, mandos y el perfil `ENHANCED`. Espere asperezas. Esto no es un port
 terminado.
 
+## Desarrollo
+
+Este proyecto se desarrolla con agentes de IA bajo revisión humana y está en
+desarrollo activo. Espere cambios en scripts, configs y comportamiento; la
+lista verificada de arriba es la superficie estable actual.
+
 ## Requisitos
 
 - Linux x86-64 (Windows/WSL/macOS no probados en este corte)
@@ -75,7 +81,9 @@ regiones/revisiones se rechazan. Véase [docs/DISCS.md](docs/DISCS.md).
 
 Build opcional basado en el parche PPF True Analogs de VanLaser, de terceros.
 El parche y el disco/EXE parcheados no se incluyen; prepare un cue parcheado
-desde su propio volcado.
+desde su propio volcado. La fuente del parche y los detalles del PPF están en
+[docs/es/TRUE_ANALOGS.md](docs/es/TRUE_ANALOGS.md#fuente-y-creditos); el
+proyecto no lo aloja ni lo espeja.
 
 ```sh
 ./bootstrap-true-analogs.sh --disc "/ruta/Armored Core (USA) [TrueAnalogs].cue"

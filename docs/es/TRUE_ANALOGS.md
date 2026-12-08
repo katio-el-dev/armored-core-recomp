@@ -9,6 +9,9 @@ terceros, para Armored Core (USA), SCUS-94182.
 Obtenga el parche de su autor, aplíquelo a una copia de su propio Track 01
 volcado legalmente y conserve el original intacto.
 
+> **Estado de desarrollo:** este perfil y el proyecto están en desarrollo
+> activo, construidos con agentes de IA bajo revisión humana. Espere cambios.
+
 ## Qué hace el parche
 
 - Solo jugador 1.
@@ -30,16 +33,32 @@ volcado legalmente y conserve el original intacto.
 - La revisión verificada es VanLaser v1.53. Otras versiones pueden funcionar,
   pero no están verificadas.
 
+## Fuente y creditos
+
+El PPF True Analogs es de **VanLaser**. Repositorio fuente:
+<https://github.com/VanLaser/analog-controls-for-armored-core-ps2>
+
+- Pack: `Armored-Core-PS1-enhancements-VanLaser-v1.53.zip`
+- Archivo: `AC1/AC1-USA-SCUS-94182-True-Analogs-Patch-VanLaser.ppf`
+- SHA-256: `00cb11f5ea805cf6272c327dbaa0b96268dcd403a869230f9e40fa8509332156`
+- Formato: PPF3, block check `0x9320`, 5.677 bytes
+- El pack también incluye USA reprint (SLUS-01323), Japón (SLPS-00900),
+  Europa (SCES-00842), variantes invertidas y parches AC1-PP/MoA.
+
+Este proyecto no aloja ni espeja el PPF. Obténgalo del repositorio del autor y
+aplíquelo a una copia de su propio Track 01. Respete sus términos.
+
 ## Preparar el disco parcheado
 
 1. Vuelque su propio Track 01 de Armored Core (USA).
-2. Obtenga el PPF True Analogs para SCUS-94182 de su autor.
+2. Obtenga el PPF True Analogs para SCUS-94182 del repositorio de VanLaser
+   (véase [Fuente y creditos](#fuente-y-creditos)).
 3. Aplique el PPF a una **copia** del Track 01. El block check PPF3 está en
    `0x9320`; debe coincidir con el original antes de parchear.
 4. Mantenga juntos el `.cue` y el `.bin` parcheados.
 
-Este proyecto no aloja, espeja ni enlaza el parche. Respete los términos de su
-autor.
+Este proyecto no aloja ni espeja el parche; está disponible en el repositorio
+del autor. Respete sus términos.
 
 ## Compilar
 

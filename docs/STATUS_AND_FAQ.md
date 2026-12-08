@@ -20,6 +20,12 @@
 
 This is an early bring-up, not a finished port. Expect rough edges.
 
+## Development
+
+This project is developed with AI agents under human review and is under
+active development. The verified list above is the current stable surface;
+everything else may change without notice.
+
 ## FAQ
 
 **Do I need a BIOS?**

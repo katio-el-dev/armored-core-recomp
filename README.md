@@ -22,6 +22,12 @@ Not yet verified: deterministic frame parity against a reference emulator,
 full gameplay, memory cards across sessions, long sessions, gamepads and the
 `ENHANCED` profile. Expect rough edges. This is not a finished port.
 
+## Development
+
+This project is developed with AI agents under human review and is under
+active development. Expect changes to scripts, configs and behavior; the
+verified list above is the current stable surface.
+
 ## Requirements
 
 - Linux x86-64 (Windows/WSL/macOS not tested in this cut)
@@ -73,7 +79,9 @@ regions/revisions are rejected. See [docs/DISCS.md](docs/DISCS.md).
 
 Optional build based on VanLaser's third-party True Analogs PPF patch. The
 patch and the patched disc/EXE are not included; prepare a patched cue from
-your own dump first.
+your own dump first. The patch source and PPF details are in
+[docs/TRUE_ANALOGS.md](docs/TRUE_ANALOGS.md#source-and-credits); this project
+does not host or mirror it.
 
 ```sh
 ./bootstrap-true-analogs.sh --disc "/path/to/Armored Core (USA) [TrueAnalogs].cue"
