@@ -1,0 +1,44 @@
+# Build outputs
+/build/
+/build-*/
+/out/
+/.cache/
+
+# Local game data — never commit
+/disc/
+/bios/
+/isos/
+/saves/
+*.bin
+*.cue
+*.iso
+*.img
+*.chd
+*.mcd
+*.mcr
+SCPH*.BIN
+
+# Locally generated game code (created by bootstrap.sh from YOUR disc)
+/generated/
+
+# Disc path saved by bootstrap.sh
+/.disc-path
+
+# Analysis / captures (never commit disc content)
+/analysis/
+*.bmp
+*.png
+psx_last_run_report.json
+psx_crash.txt
+psx_screenshot.bmp
+starvation_dump.jsonl
+
+# Editor / tooling
+.DS_Store
+__pycache__/
+*.pyc
+.vscode/
+.idea/
+compile_commands.json
+CMakeCache.txt
+CMakeFiles/

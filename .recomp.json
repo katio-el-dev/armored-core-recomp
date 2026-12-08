@@ -1,0 +1,13 @@
+{
+  "$schema": "https://recomp.fyi/schema/v1.json",
+  "game": "Armored Core",
+  "system": "PS1",
+  "type": "recomp",
+  "toolchain": "psxrecomp",
+  "status": "exploring",
+  "project": "armored-core-recomp",
+  "original": {
+    "region": "USA",
+    "serial": "SCUS-94182"
+  }
+}

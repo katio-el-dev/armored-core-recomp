@@ -1,0 +1,76 @@
+cmake_minimum_required(VERSION 3.20)
+set(PSXRECOMP_ROOT "${CMAKE_CURRENT_SOURCE_DIR}/psxrecomp" CACHE PATH
+    "Path to psxrecomp")
+if(NOT EXISTS "${PSXRECOMP_ROOT}/runtime/runtime.cmake")
+    message(FATAL_ERROR
+        "PSXRecomp runtime is missing: ${PSXRECOMP_ROOT}/runtime/runtime.cmake\n"
+        "This project expects the psxrecomp framework checkout at ${PSXRECOMP_ROOT}.\n"
+        "Run: git submodule update --init --recursive\n"
+        "If psxrecomp/ is not a submodule, set -DPSXRECOMP_ROOT=<path-to-psxrecomp>.")
+endif()
+
+project(ArmoredCoreRecomp LANGUAGES C CXX)
+
+# The recompiled game code is never committed: it is generated from the
+# player's own disc. Fail early with a clear instruction instead of a cryptic
+# missing-source error.
+if(NOT EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/generated/SCUS_941.82_dispatch.c")
+    message(FATAL_ERROR
+        "Game C is missing (generated/).\n"
+        "Run ./bootstrap.sh --disc <your Armored Core (USA) dump> first.\n"
+        "The recompiled game code is not distributed with this repository.")
+endif()
+
+# --- Opt-in product surfaces (OFF by default in the framework) -------------
+# recomp-ui is present at the repo root, so PSX_RECOMP_UI defaults ON.
+# Netplay stays OFF: Armored Core (USA) is a single-player title (players = 1).
+#
+# The first-run wizard / "Generate & rebuild" surface is INERT on this framework
+# revision: runtime.cmake:613 and :3019 force PSX_SETUP_WIZARD OFF and mark it
+# "Deprecated player build wizard". The lines below are kept only so the project
+# keeps working if a later revision revives it -- do not read them as "wizard on".
+# Public model: generated/ is produced locally by bootstrap.sh from the player's
+# own disc and is gitignored. The runtime never ships game code.
+set(PSX_SETUP_WIZARD ON CACHE BOOL
+    "Advertise first-run setup wizard + Generate & rebuild in recomp-ui" FORCE)
+include("${PSXRECOMP_ROOT}/runtime/runtime.cmake")
+
+# This project's own mod catalog. The FRAMEWORK stages it -- together with its
+# builtin psx.* packages -- into <exe-dir>/mods/bundled, and refuses to
+# configure if a catalog exists here but is not declared. Never copy the
+# catalog by hand (see docs/MOD_PACKAGES.md, "How bundled/ gets staged").
+set(PSX_PRELOADED_MODS "${CMAKE_CURRENT_SOURCE_DIR}/mods/preloaded")
+if(NOT IS_DIRECTORY "${PSX_PRELOADED_MODS}")
+    set(PSX_PRELOADED_MODS "NONE")
+endif()
+
+psxrecomp_add_game_runtime(psx-runtime
+    PRELOADED_MODS_DIR "${PSX_PRELOADED_MODS}"
+    ENABLE_SETUP_WIZARD
+    WINDOW_TITLE "Armored Core Recompiled"
+    DEFAULT_GAME_CONFIG_PATH "game.toml"
+    MAX_PLAYERS 2
+    # MAX_PLAYERS is the compiled pad table (PSX_MAX_PLAYERS), not the title's
+    # player count: game.toml declares players = 1. MAX_PLAYERS 1 compiles
+    # g_players[1] and runtime/src/main.cpp:19095 (psx_debug_menu_host_json)
+    # reads g_players[1] unguarded -- out of bounds on any single-player build.
+    # Committed game C (psxrecomp_cli.py generate; git add generated). Release
+    # CI configures with -DPSXRECOMP_REQUIRE_GAME_C=ON so a checkout without
+    # it fails instead of building a setup host.
+    GEN_MARKER "generated/SCUS_941.82_dispatch.c"
+    GEN_FULL_GLOB "generated/SCUS_941.82_full_*.c"
+    CODEGEN_SETUP_SOURCES "${CMAKE_CURRENT_SOURCE_DIR}/codegen_setup.c"
+)
+
+# Stage runtime configs next to the exe for direct build/ launches. Only copy
+# files that exist -- never fail POST_BUILD when game_options.toml is absent.
+foreach(_PSX_RUNTIME_CONFIG game.toml game_options.toml)
+    if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/${_PSX_RUNTIME_CONFIG}")
+        add_custom_command(TARGET psx-runtime POST_BUILD
+            COMMAND ${CMAKE_COMMAND} -E copy_if_different
+                "${CMAKE_CURRENT_SOURCE_DIR}/${_PSX_RUNTIME_CONFIG}"
+                "$<TARGET_FILE_DIR:psx-runtime>/${_PSX_RUNTIME_CONFIG}"
+            COMMENT "Staging ${_PSX_RUNTIME_CONFIG}"
+            VERBATIM)
+    endif()
+endforeach()

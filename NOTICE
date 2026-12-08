@@ -1,0 +1,20 @@
+armored-core-recomp — unofficial recompilation tooling for Armored Core (USA),
+serial SCUS-94182.
+
+This repository does NOT contain any game code, assets, audio, textures, disc
+images, BIOS dumps or generated game source. The recompiled game code is
+produced locally from the user's own disc by bootstrap.sh and must not be
+redistributed.
+
+"Armored Core" and related marks are trademarks of FromSoftware, Inc.
+"PlayStation" and "PSX" are trademarks of Sony Interactive Entertainment.
+This project is unofficial and is not affiliated with or endorsed by
+FromSoftware or Sony.
+
+Third-party components:
+- psxrecomp (git submodule): PolyForm Noncommercial License 1.0.0.
+  See psxrecomp/LICENSE.
+- recomp-ui (git submodule): MIT License (Matthew Stanley).
+  See recomp-ui/LICENSE.
+- OpenBIOS binary shipped with the psxrecomp framework: MIT License
+  (PCSX-Redux authors). See psxrecomp/bios/OpenBIOS.LICENSE.
