@@ -25,6 +25,7 @@ SCPH*.BIN
 # Disc paths saved by the bootstrap scripts
 /.disc-path
 /.disc-path-trueanalogs
+/.disc-path-ac6-controls
 
 # Analysis / captures (never commit disc content)
 /analysis/

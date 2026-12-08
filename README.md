@@ -83,6 +83,16 @@ your own dump first.
 It uses `generated-trueanalogs/` and `build-trueanalogs/`; the stock build is
 untouched. Requires a gamepad. See [docs/TRUE_ANALOGS.md](docs/TRUE_ANALOGS.md).
 
+A third profile adds AC6-style triggers on top of True Analogs:
+
+```sh
+./bootstrap-ac6-controls.sh --disc "/path/to/Armored Core (USA) [TrueAnalogs].cue"
+./run-ac6-controls.sh
+```
+
+It reuses `generated-trueanalogs/` and builds `build-ac6-controls/`. See
+[docs/AC6_CONTROLS.md](docs/AC6_CONTROLS.md).
+
 ## Documentation
 
 - [Getting started](docs/GETTING_STARTED.md)
@@ -93,6 +103,7 @@ untouched. Requires a gamepad. See [docs/TRUE_ANALOGS.md](docs/TRUE_ANALOGS.md).
 - [Legal and licenses](docs/LEGAL.md)
 - [Framework documentation index](docs/FRAMEWORK_DOCS.md)
 - [True Analogs (optional)](docs/TRUE_ANALOGS.md)
+- [AC6-style controls (optional)](docs/AC6_CONTROLS.md)
 - [Release notes v0.2.0](docs/RELEASE_NOTES_v0.2.0.md)
 
 Spanish translations: [docs/es/](docs/es/).

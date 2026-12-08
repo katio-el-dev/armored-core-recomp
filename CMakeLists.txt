@@ -52,9 +52,17 @@ include("${PSXRECOMP_ROOT}/runtime/runtime.cmake")
 # builtin psx.* packages -- into <exe-dir>/mods/bundled, and refuses to
 # configure if a catalog exists here but is not declared. Never copy the
 # catalog by hand (see docs/MOD_PACKAGES.md, "How bundled/ gets staged").
-set(PSX_PRELOADED_MODS "${CMAKE_CURRENT_SOURCE_DIR}/mods/preloaded")
+set(PSX_PRELOADED_MODS "${CMAKE_CURRENT_SOURCE_DIR}/mods/preloaded" CACHE PATH
+    "Directory with preloaded mod packages (NONE for none)")
 if(NOT IS_DIRECTORY "${PSX_PRELOADED_MODS}")
     set(PSX_PRELOADED_MODS "NONE")
+endif()
+
+# Profile-specific runtime sources (the AC6 controls plugin uses this).
+set(PSX_EXTRA_SOURCES "" CACHE STRING "Extra runtime sources")
+set(_PSX_EXTRA_ARGS "")
+if(PSX_EXTRA_SOURCES)
+    set(_PSX_EXTRA_ARGS EXTRAS_SOURCES ${PSX_EXTRA_SOURCES})
 endif()
 
 psxrecomp_add_game_runtime(psx-runtime
@@ -73,6 +81,7 @@ psxrecomp_add_game_runtime(psx-runtime
     GEN_MARKER "${PSX_GAME_C_DIR}/SCUS_941.82_dispatch.c"
     GEN_FULL_GLOB "${PSX_GAME_C_DIR}/SCUS_941.82_full_*.c"
     CODEGEN_SETUP_SOURCES "${CMAKE_CURRENT_SOURCE_DIR}/codegen_setup.c"
+    ${_PSX_EXTRA_ARGS}
 )
 
 # Stage the selected game config as game.toml next to the exe. The stock build

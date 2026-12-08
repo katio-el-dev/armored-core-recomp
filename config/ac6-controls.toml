@@ -1,0 +1,41 @@
+# AC6-style controls profile — optional, third profile.
+#
+# Reuses the True Analogs translation (same patched EXE) and adds the
+# local.ac6-controls plugin. The patch and the patched disc/EXE are NOT
+# distributed with this repository. See docs/AC6_CONTROLS.md.
+
+[game]
+name = "Armored Core"
+id = "SCUS-94182"
+players = 1
+exe = "disc/trueanalogs/SCUS_941.82"
+disc = "disc/trueanalogs/Armored Core (USA) [TrueAnalogs].cue"
+load_address = "0x80011000"
+entry_pc = "0x80011E6C"
+text_size = "0x00029000"
+stack_base = "0x801FFFF0"
+
+[prepare_disc]
+out_dir = "disc/trueanalogs"
+bin_name = "Armored Core (USA) [TrueAnalogs].bin"
+cue_name = "Armored Core (USA) [TrueAnalogs].cue"
+boot_exe = "SCUS_941.82"
+
+[recompiler]
+seeds = "seeds/ghidra_funcs.txt"
+# Reuse the True Analogs translation: same patched EXE, same C.
+out_dir = "generated-trueanalogs"
+strict = true
+
+[runtime]
+window_title = "Armored Core Recompiled (AC6 Controls)"
+memcard_dir = "saves"
+overlay_cache = true
+
+[video]
+renderer = "opengl"
+aspect_ratio = "4:3"
+
+[controller]
+default_mode = "analog"
+lock_mode = true

@@ -85,6 +85,16 @@ desde su propio volcado.
 Usa `generated-trueanalogs/` y `build-trueanalogs/`; el build stock no se toca.
 Requiere mando. Véase [docs/es/TRUE_ANALOGS.md](docs/es/TRUE_ANALOGS.md).
 
+Un tercer perfil añade gatillos estilo AC6 sobre True Analogs:
+
+```sh
+./bootstrap-ac6-controls.sh --disc "/ruta/Armored Core (USA) [TrueAnalogs].cue"
+./run-ac6-controls.sh
+```
+
+Reutiliza `generated-trueanalogs/` y compila en `build-ac6-controls/`. Véase
+[docs/es/AC6_CONTROLS.md](docs/es/AC6_CONTROLS.md).
+
 ## Documentación
 
 Documentación detallada en español:
@@ -97,6 +107,7 @@ Documentación detallada en español:
 - [Legal y licencias](docs/es/LEGAL.md)
 - [Documentación del framework](docs/es/FRAMEWORK_DOCS.md)
 - [True Analogs (opcional)](docs/es/TRUE_ANALOGS.md)
+- [Controles estilo AC6 (opcional)](docs/es/AC6_CONTROLS.md)
 - [Notas de la versión v0.2.0](docs/es/RELEASE_NOTES_v0.2.0.md)
 
 Versiones originales en inglés: [docs/](docs/).

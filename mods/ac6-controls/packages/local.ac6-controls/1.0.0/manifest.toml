@@ -1,0 +1,23 @@
+format_version = 10
+id = "local.ac6-controls"
+version = "1.0.0"
+name = "AC6-style triggers"
+author = "armored-core-recomp contributors"
+description = "RT fire, LT boost, R1 blade, L1 change weapon; only during combat, menus untouched."
+license = "MIT"
+resolver = "declarative"
+save_compatibility = "shared"
+
+[[target]]
+game_id = "SCUS-94182"
+
+[[feature]]
+id = "ac6-triggers"
+name = "AC6-style triggers"
+description = "Context-sensitive trigger mapping for the True Analogs build."
+group = "Controls"
+default_enabled = true
+
+[[plugin]]
+feature = "ac6-triggers"
+id = "local.ac6-controls.pad"
