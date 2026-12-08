@@ -1,0 +1,98 @@
+[English](README.md) | **Español**
+
+# armored-core-recomp
+
+Recompilación no oficial a nivel de código de **Armored Core (USA)**
+(SCUS-94182) para PC, construida sobre el framework
+[psxrecomp](https://github.com/RetroPortingToolKit/psxrecomp).
+
+**No se incluye ningún dato del juego.** Necesita su propio volcado del disco,
+obtenido legalmente. `bootstrap.sh` lo lee localmente, genera la traducción a C
+y compila el runtime en su máquina. Nada del juego se sube ni se redistribuye.
+
+## Estado
+
+Bring-up temprano. Verificado en Linux x86-64:
+
+- arranque, OpenBIOS (LLE), splash, intro, demo y pantalla de título;
+- el mismo C de `generated/` es reproducible byte a byte desde el mismo volcado;
+- un clon limpio desde GitHub compila y arranca con los submódulos fijados.
+
+Aún no verificado: paridad determinista de frames contra un emulador de
+referencia, gameplay completo, tarjetas de memoria entre sesiones, sesiones
+largas, mandos y el perfil `ENHANCED`. Espere asperezas. Esto no es un port
+terminado.
+
+## Requisitos
+
+- Linux x86-64 (Windows/WSL/macOS no probados en este corte)
+- Python 3.10+, git
+- ~6 GB libres (staging del disco + C generado + build)
+- Red en la primera compilación (toolchain/SDL3 fijados si faltan)
+- Toolchain de C/C++; si faltan CMake/Ninja/Clang, la build descarga un pack
+  `cmake-clang-v1` fijado
+- Su propio volcado de Armored Core (USA): `.chd`, `.cue` + `.bin` o `.iso`
+
+## Inicio rápido
+
+```sh
+git clone --recursive https://github.com/katio-el-dev/armored-core-recomp.git
+cd armored-core-recomp
+./bootstrap.sh --disc "/ruta/Armored Core (USA).chd"
+./run.sh
+```
+
+La primera ejecución tarda aproximadamente 10–30 minutos según la CPU (unos
+5–10 en un 6 núcleos moderno; compila ~1,45 M de líneas de C generado). Las
+siguientes omiten la compilación; la verificación del disco y la generación
+son incrementales.
+
+Use `./bootstrap.sh --help` para ver las opciones, incluidas `--jobs`,
+`--build-dir`, `--profile` y `--clean`.
+
+## Entradas soportadas
+
+| Entrada | Verificación | Notas |
+|---|---|---|
+| `.chd` (recomendado) | track decodificado y comparado con los digests de Redump | debe ser un CHD de CD raw, no una imagen cocida de 2048 bytes |
+| `.cue` + `.bin` | track de datos comparado con los digests de Redump | conserve todos los BIN referenciados por el CUE |
+| `.iso` (cocido 2048) | normalizado a MODE2/2352; identidad por SHA-1 del boot EXE | la conversión pone ECC a cero y pierde pistas de audio |
+| `.bin` solo | track de datos comparado con los digests de Redump | es preferible un CUE |
+
+Solo se soporta Armored Core (USA), serial **SCUS-94182**. Otras
+regiones/revisiones se rechazan. Véase [docs/DISCS.md](docs/DISCS.md).
+
+## Qué hace bootstrap.sh
+
+1. Inicializa los submódulos fijados.
+2. Verifica su volcado.
+3. Normaliza/prepara la imagen del disco localmente en `disc/` (ignorado).
+4. Ejecuta `psxrecomp_cli.py generate` en `generated/` (ignorado).
+5. Compila el runtime en `build/`.
+6. Guarda la ruta del disco para `run.sh`.
+
+## Documentación
+
+La documentación detallada está en inglés por ahora:
+
+- [Getting started](docs/GETTING_STARTED.md)
+- [Disc formats and verification](docs/DISCS.md)
+- [Running, controls, saves, BIOS](docs/RUNNING.md)
+- [Troubleshooting](docs/TROUBLESHOOTING.md)
+- [Status and FAQ](docs/STATUS_AND_FAQ.md)
+- [Legal and licenses](docs/LEGAL.md)
+- [Framework documentation index](docs/FRAMEWORK_DOCS.md)
+
+## Legal
+
+Es un proyecto fan no oficial, no afiliado a FromSoftware ni a Sony. No se
+distribuye código, assets, audio, texturas, BIOS ni imágenes del juego. La
+salida generada es una obra derivada de su propio disco; no la redistribuya.
+Véase [NOTICE](NOTICE) y [docs/LEGAL.md](docs/LEGAL.md).
+
+## Créditos
+
+- [psxrecomp](https://github.com/RetroPortingToolKit/psxrecomp) — PolyForm
+  Noncommercial 1.0.0
+- [recomp-ui](https://github.com/RetroPortingToolKit/recomp-ui) — MIT
+- OpenBIOS — MIT (autores de PCSX-Redux)

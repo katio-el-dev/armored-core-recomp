@@ -1,3 +1,5 @@
+**English** | [Español](README.es.md)
+
 # armored-core-recomp
 
 Unofficial source-level recompilation of **Armored Core (USA)** (SCUS-94182)
@@ -6,27 +8,34 @@ framework.
 
 **No game data is included.** You need your own legally obtained disc dump.
 `bootstrap.sh` reads it locally, generates the C translation and builds the
-runtime on your machine.
+runtime on your machine. Nothing from the game is uploaded or redistributed.
 
 ## Status
 
-Early bring-up. Verified: power-on, OpenBIOS (LLE), splash, intro, demo and the
-title screen render. Frame parity against a reference emulator and full
-gameplay are still in progress. Expect rough edges.
+Early bring-up. Verified on Linux x86-64:
+
+- power-on, OpenBIOS (LLE), splash, intro, demo and title screen render;
+- the same `generated/` C is reproducible byte-for-byte from the same dump;
+- a clean clone from GitHub builds and runs with the pinned submodules.
+
+Not yet verified: deterministic frame parity against a reference emulator,
+full gameplay, memory cards across sessions, long sessions, gamepads and the
+`ENHANCED` profile. Expect rough edges. This is not a finished port.
 
 ## Requirements
 
-- Linux x86-64 (Windows/WSL not tested in this cut)
+- Linux x86-64 (Windows/WSL/macOS not tested in this cut)
 - Python 3.10+, git
 - ~6 GB free disk (disc staging + generated C + build)
-- A C/C++ toolchain. If CMake/Ninja/Clang are missing, the build downloads a
-  pinned `cmake-clang-v1` pack on first run.
-- Your own Armored Core (USA) dump: `.chd`, `.cue` + `.bin`, or `.iso`.
+- Network on the first build (pinned toolchain/SDL3 if missing)
+- A C/C++ toolchain; if CMake/Ninja/Clang are missing, the build downloads a
+  pinned `cmake-clang-v1` pack
+- Your own Armored Core (USA) dump: `.chd`, `.cue` + `.bin`, or `.iso`
 
 ## Quick start
 
 ```sh
-git clone --recursive https://github.com/<you>/armored-core-recomp.git
+git clone --recursive https://github.com/katio-el-dev/armored-core-recomp.git
 cd armored-core-recomp
 ./bootstrap.sh --disc "/path/to/Armored Core (USA).chd"
 ./run.sh
@@ -36,35 +45,50 @@ First run takes roughly 10–30 minutes depending on CPU (about 5–10 on a
 modern 6-core; it compiles ~1.45M lines of generated C). Later runs skip the
 compile; disc verification and code generation are incremental.
 
-Supported inputs:
+Use `./bootstrap.sh --help` for options, including `--jobs`, `--build-dir`,
+`--profile` and `--clean`.
 
-- `.chd` (recommended): verified via libchdr against the Redump track digests.
-- `.cue` + `.bin`: verified against the same digests.
-- `.iso` (cooked 2048): normalized to MODE2/2352 first; identity is checked via
-  the extracted boot EXE (`SCUS_941.82`) because the conversion zeroes ECC.
+## Supported inputs
 
-Wrong region/revision dumps are rejected.
+| Input | Verification | Notes |
+|---|---|---|
+| `.chd` (recommended) | decoded track checked against Redump digests | must be a raw CD CHD, not a cooked 2048-byte image |
+| `.cue` + `.bin` | data track checked against Redump digests | keep every BIN referenced by the CUE |
+| `.iso` (cooked 2048) | normalized to MODE2/2352; identity via boot EXE SHA-1 | conversion zeroes ECC and drops audio tracks |
+| `.bin` alone | data track checked against Redump digests | a CUE is preferable |
 
-## What bootstrap does
+Only Armored Core (USA), serial **SCUS-94182**, is supported. Other
+regions/revisions are rejected. See [docs/DISCS.md](docs/DISCS.md).
+
+## What bootstrap.sh does
 
 1. Initializes the pinned submodules.
 2. Verifies your dump.
-3. Normalizes/prepares the disc image locally.
-4. Runs `psxrecomp_cli.py generate` → `generated/` (gitignored).
+3. Normalizes/prepares the disc image locally in `disc/` (gitignored).
+4. Runs `psxrecomp_cli.py generate` into `generated/` (gitignored).
 5. Builds the runtime into `build/`.
 6. Saves the disc path for `run.sh`.
 
-Useful options: `--jobs N` (default `min(nproc, 6)`), `--build-dir DIR`,
-`--profile ENHANCED`, `--clean`, `--skip-build`.
+## Documentation
+
+- [Getting started](docs/GETTING_STARTED.md)
+- [Disc formats and verification](docs/DISCS.md)
+- [Running, controls, saves, BIOS](docs/RUNNING.md)
+- [Troubleshooting](docs/TROUBLESHOOTING.md)
+- [Status and FAQ](docs/STATUS_AND_FAQ.md)
+- [Legal and licenses](docs/LEGAL.md)
+- [Framework documentation index](docs/FRAMEWORK_DOCS.md)
 
 ## Legal
 
 This is an unofficial fan project, not affiliated with FromSoftware or Sony.
-No game code, assets, BIOS or disc images are distributed. The generated
-output is a derivative of your own disc; do not redistribute it. See `NOTICE`.
+No game code, assets, audio, textures, BIOS or disc images are distributed.
+The generated output is a derivative of your own disc; do not redistribute it.
+See [NOTICE](NOTICE) and [docs/LEGAL.md](docs/LEGAL.md).
 
 ## Credits
 
-- psxrecomp — PolyForm Noncommercial 1.0.0
-- recomp-ui — MIT
+- [psxrecomp](https://github.com/RetroPortingToolKit/psxrecomp) — PolyForm
+  Noncommercial 1.0.0
+- [recomp-ui](https://github.com/RetroPortingToolKit/recomp-ui) — MIT
 - OpenBIOS — MIT (PCSX-Redux authors)
