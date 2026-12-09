@@ -104,16 +104,20 @@ overwrites an existing file; delete it to reinstall the template.
 
 ## Mouse capture
 
-- The **first LMB press in the game window** captures the pointer; that click
-  is consumed and does not fire. This keeps the cursor inside a
-  windowed/borderless session instead of letting it reach the desktop.
+- The pointer is **confined to the game window while it has focus** (SDL
+  mouse rect), even before LMB captures it for relative look. This is what
+  stops it leaking to the desktop in windowed/borderless mode. Alt-tab or focus
+  loss releases the confinement; `PSX_KBM_CONFINE_WINDOW=0` disables it.
+- The **first LMB press in the game window** captures the pointer for relative
+  look; that click is consumed and does not fire.
 - In combat the captured mouse drives the camera; menus and the attract demo
   keep the stock pad and a neutral right stick, so the pointer is captured but
   nothing moves.
 - After capture, LMB fires, RMB uses the blade, LShift boosts and R changes
   weapon.
-- **Escape** releases the pointer. Focus loss, a host menu and a native
-  right-stick press also release it.
+- **Escape** releases the relative capture (the pointer stays confined to the
+  window). Focus loss, a host menu and a native right-stick press also release
+  it.
 - Capture persists across menus, cutscenes and Start while output is suspended,
   so re-entering combat does not require another click.
 
@@ -126,12 +130,30 @@ The KBM launcher exports `PSX_KBM_DOUBLE_BOOST=1`; the AC6 plugin watches the
 virtual L3 input in combat. Space is bound twice in `keybinds.ini`: `cross`
 keeps menu confirm, `l3` is the macro input.
 
-In combat, a Space press emits two Cross pulses (0–30 ms press, 30–60 ms
-release, 60–110 ms press) and suppresses the direct Cross from the same key.
-Release and press again for another double boost; holding Space does not repeat
-it. In menus the plugin is inactive, so Space keeps its Cross binding and
-confirms. To remap it, change `l3`; keep `cross` on the same key if you want
-menu confirm from the same button.
+In combat, a Space press emits two Cross pulses. Defaults are a 30 ms first
+press, a 30 ms gap and a 120 ms second press; the second press is deliberately
+longer so the game has time to register the flight/float transition. The direct
+Cross from the same key is suppressed. Release and press again for another
+double boost; holding Space does not repeat it. In menus the plugin is inactive,
+so Space keeps its Cross binding and confirms.
+
+The timing is configurable:
+
+| Variable | Default | Meaning |
+|---|---|---|
+| `PSX_KBM_DOUBLE_BOOST_PRESS_MS` | `30` | First Cross press |
+| `PSX_KBM_DOUBLE_BOOST_GAP_MS` | `30` | Release between the two presses |
+| `PSX_KBM_DOUBLE_BOOST_HOLD_MS` | `120` | Second Cross press |
+| `PSX_KBM_DOUBLE_BOOST` | `1` | `0` disables the macro |
+
+Example:
+
+```sh
+PSX_KBM_DOUBLE_BOOST_GAP_MS=20 PSX_KBM_DOUBLE_BOOST_HOLD_MS=180 ./run-kbm-controls.sh
+```
+
+To remap it, change `l3`; keep `cross` on the same key if you want menu confirm
+from the same button.
 
 ## Sensitivity
 
@@ -185,9 +207,10 @@ psxrecomp: KBM mouse look active (P1, True Analogs; sens=0.010 tau=120ms)
 
 `src/mouse_look.c` registers `psx_mod_set_local_mouse_policy()` with:
 
-- `eligible` = capture is allowed anywhere in the game window, so the pointer
-  cannot leave a windowed/borderless session. The policy still gates on focus,
-  host menus and a native right-stick press.
+- `eligible` = capture is allowed anywhere in the game window, and confines the
+  pointer to that window while it has focus (SDL mouse rect, with grab
+  fallback), so the cursor cannot leave a windowed/borderless session. The
+  policy still gates on focus, host menus and a native right-stick press.
 - `event` / `sample` = combat-only output. Outside combat the plugin clears the
   accumulator and emits a neutral right stick; the pointer stays captured.
 - In combat, `event` accumulates `dx/dy` into a virtual right-stick deflection;
@@ -205,10 +228,10 @@ game RAM.
 script exports it as `1`, and the AC6 profile leaves it unset. In combat, a
 press of the virtual L3 input is converted into two Cross pulses:
 
-- 0–30 ms: Cross pressed
-- 30–60 ms: Cross released
-- 60–110 ms: Cross pressed
-- after 110 ms: released
+- first press: `PSX_KBM_DOUBLE_BOOST_PRESS_MS` (default 30 ms)
+- gap: `PSX_KBM_DOUBLE_BOOST_GAP_MS` (default 30 ms)
+- second press: `PSX_KBM_DOUBLE_BOOST_HOLD_MS` (default 120 ms)
+- then released
 
 The direct Cross bit from the same key is suppressed, so Space does not also
 send a single boost. Holding the key does not repeat the macro; release and

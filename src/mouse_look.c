@@ -22,11 +22,13 @@
  */
 
 #include "mod_plugins.h"
+#include "psx_sdl.h"
 
 #include <math.h>
 #include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
 
 /* Combat verdict: prologue of the player poll plus a non-zero mission timer.
  * The demo and menus do not satisfy this. Same addresses as the AC6 plugin. */
@@ -44,6 +46,78 @@ static int      s_invert_y;
 static int      s_have_sample;
 static uint64_t s_last_sample_ns;
 
+/* Window confinement: keep the pointer inside the game window while it has
+ * focus, even before LMB captures it for relative look. This is what stops a
+ * windowed/borderless session from leaking the cursor to the desktop. */
+static int         s_confine_enabled = 1;
+static int         s_confine_active;
+static int         s_confine_notice;
+static SDL_Window *s_confine_win;
+static int         s_confine_w, s_confine_h;
+
+static void confine_clear(void)
+{
+#if defined(PSX_SDL3)
+    if (s_confine_win && s_confine_active &&
+        SDL_GetKeyboardFocus() == s_confine_win) {
+        SDL_SetWindowMouseRect(s_confine_win, NULL);
+        SDL_SetWindowMouseGrab(s_confine_win, false);
+    }
+#endif
+    s_confine_win = NULL;
+    s_confine_w = 0;
+    s_confine_h = 0;
+    s_confine_active = 0;
+}
+
+static void confine_window(void)
+{
+#if defined(PSX_SDL3)
+    SDL_Window *win;
+    SDL_Rect rect;
+    int w = 0, h = 0;
+
+    if (!s_confine_enabled) return;
+
+    win = SDL_GetKeyboardFocus();
+    if (!win) {
+        confine_clear();
+        return;
+    }
+    SDL_GetWindowSize(win, &w, &h);
+    if (w <= 0 || h <= 0) {
+        confine_clear();
+        return;
+    }
+    if (win == s_confine_win && w == s_confine_w && h == s_confine_h &&
+        s_confine_active)
+        return;
+
+    rect.x = 0;
+    rect.y = 0;
+    rect.w = w;
+    rect.h = h;
+    if (!SDL_SetWindowMouseRect(win, &rect)) {
+        if (!SDL_SetWindowMouseGrab(win, true)) {
+            if (!s_confine_notice) {
+                fprintf(stderr,
+                        "psxrecomp: KBM mouse: window confinement unavailable (%s)\n",
+                        SDL_GetError());
+                s_confine_notice = 1;
+            }
+            return;
+        }
+    }
+    s_confine_win = win;
+    s_confine_w = w;
+    s_confine_h = h;
+    s_confine_active = 1;
+    fprintf(stdout, "psxrecomp: KBM mouse: window confinement active (%dx%d)\n",
+            w, h);
+    fflush(stdout);
+#endif
+}
+
 static int combat_active(void)
 {
     if (psx_mod_read_word(POLL_ADDR + 0u) != POLL_W0) return 0;
@@ -56,9 +130,11 @@ static int combat_active(void)
 static int mouse_eligible(uint32_t native_buttons)
 {
     (void)native_buttons;
-    /* Capture is allowed anywhere in the game window so the pointer cannot
-     * leave a windowed/borderless session. Look output is gated separately by
-     * combat_active() in the event/sample callbacks; menus stay neutral. */
+    /* Called every frame on the SDL owner thread. Confine the pointer while
+     * the game window has focus; allow capture anywhere so a click can start
+     * relative look. Look output is gated separately by combat_active() in the
+     * event/sample callbacks; menus stay neutral. */
+    confine_window();
     return 1;
 }
 
@@ -163,6 +239,9 @@ static void mouse_activate(void)
 {
     PSXModMousePolicy policy;
     double tau_ms;
+    const char *confine = getenv("PSX_KBM_CONFINE_WINDOW");
+
+    s_confine_enabled = !confine || strcmp(confine, "0") != 0;
 
     s_sens = env_double("PSX_KBM_MOUSE_SENS", 0.01);
     if (s_sens <= 0.0) s_sens = 0.01;
@@ -191,13 +270,21 @@ static void mouse_activate(void)
 
     fprintf(stdout,
             "psxrecomp: KBM mouse look active (P1, True Analogs; "
-            "sens=%.3f tau=%.0fms%s)\n",
-            s_sens, tau_ms, s_invert_y ? ", invert Y" : "");
+            "sens=%.3f tau=%.0fms%s%s)\n",
+            s_sens, tau_ms, s_invert_y ? ", invert Y" : "",
+            s_confine_enabled ? ", window confinement" : "");
     fflush(stdout);
+}
+
+static void mouse_session_reset(void)
+{
+    confine_clear();
 }
 
 PSX_MOD_CONSTRUCTOR(register_kbm_mouse)
 {
     (void)psx_mod_register_activation_plugin("local.kbm-controls.mouse",
                                              mouse_activate);
+    (void)psx_mod_register_session_reset_plugin("local.kbm-controls.mouse",
+                                                mouse_session_reset);
 }

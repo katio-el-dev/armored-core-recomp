@@ -60,6 +60,9 @@ static int s_db_enabled;
 static int s_db_l3_prev;
 static int s_db_active;
 static uint64_t s_db_start_ns;
+static uint64_t s_db_press_ns = 30ull * 1000000ull;
+static uint64_t s_db_gap_ns = 30ull * 1000000ull;
+static uint64_t s_db_hold_ns = 120ull * 1000000ull;
 
 static uint64_t now_ns(void)
 {
@@ -68,6 +71,20 @@ static uint64_t now_ns(void)
 #else
     return (uint64_t)SDL_GetTicks() * 1000000ull;
 #endif
+}
+
+static uint64_t env_ms(const char *name, uint64_t fallback)
+{
+    const char *value = getenv(name);
+    char *end = NULL;
+    unsigned long parsed;
+
+    if (!value || !*value) return fallback;
+    parsed = strtoul(value, &end, 10);
+    if (end == value) return fallback;
+    if (parsed < 10) parsed = 10;
+    if (parsed > 500) parsed = 500;
+    return (uint64_t)parsed;
 }
 
 static int combat_active(void)
@@ -116,9 +133,10 @@ static int ac6_transform(const PSXModPadFrame *frame, PSXModPadOutput *out)
 
     /* Double boost: a press of the virtual L3 input emits two Cross pulses.
      * The direct Cross bit from the same key is suppressed; LShift/L2 can
-     * still override the release phase below. 0-30 ms press, 30-60 ms
-     * release, 60-110 ms press. Holding the key after the macro does not
-     * repeat it; release and press again to fire a new double boost. */
+     * still override the release phase below. Defaults: 30 ms first press,
+     * 30 ms gap, 120 ms second press. Tune with PSX_KBM_DOUBLE_BOOST_PRESS_MS,
+     * _GAP_MS and _HOLD_MS. Holding the key after the macro does not repeat
+     * it; release and press again to fire a new double boost. */
     if (s_db_enabled) {
         int db_cross = 0;
         if (l3_edge) {
@@ -127,11 +145,12 @@ static int ac6_transform(const PSXModPadFrame *frame, PSXModPadOutput *out)
         }
         if (s_db_active) {
             const uint64_t elapsed = now_ns() - s_db_start_ns;
-            if (elapsed < 30ull * 1000000ull) {
+            const uint64_t second = s_db_press_ns + s_db_gap_ns;
+            if (elapsed < s_db_press_ns) {
                 db_cross = 1;
-            } else if (elapsed < 60ull * 1000000ull) {
+            } else if (elapsed < second) {
                 db_cross = 0;
-            } else if (elapsed < 110ull * 1000000ull) {
+            } else if (elapsed < second + s_db_hold_ns) {
                 db_cross = 1;
             } else {
                 s_db_active = 0;
@@ -171,6 +190,9 @@ static void ac6_activate(void)
     s_db_enabled = db && *db && strcmp(db, "0") != 0;
     s_db_l3_prev = 0;
     s_db_active = 0;
+    s_db_press_ns = env_ms("PSX_KBM_DOUBLE_BOOST_PRESS_MS", 30) * 1000000ull;
+    s_db_gap_ns = env_ms("PSX_KBM_DOUBLE_BOOST_GAP_MS", 30) * 1000000ull;
+    s_db_hold_ns = env_ms("PSX_KBM_DOUBLE_BOOST_HOLD_MS", 120) * 1000000ull;
 
     memset(&transform, 0, sizeof transform);
     transform.struct_size = sizeof transform;
@@ -185,7 +207,12 @@ static void ac6_activate(void)
     }
     fprintf(stdout, "psxrecomp: AC6 controls active (P1, True Analogs)\n");
     if (s_db_enabled)
-        fprintf(stdout, "psxrecomp: KBM double boost active (L3 -> Cross x2)\n");
+        fprintf(stdout,
+                "psxrecomp: KBM double boost active "
+                "(L3 -> Cross x2; press/gap/hold = %llu/%llu/%llu ms)\n",
+                (unsigned long long)(s_db_press_ns / 1000000ull),
+                (unsigned long long)(s_db_gap_ns / 1000000ull),
+                (unsigned long long)(s_db_hold_ns / 1000000ull));
     fflush(stdout);
 }
 

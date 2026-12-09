@@ -26,6 +26,16 @@ Runtime flags passed through:
   --debug-port PORT  Debug server port (127.0.0.1)
   --window-title T   Override the window title
 
+Environment:
+  PSX_KBM_MOUSE_SENS, PSX_KBM_MOUSE_TAU_MS, PSX_KBM_MOUSE_INVERT_Y
+                     Mouse-look sensitivity, decay and Y inversion.
+  PSX_KBM_DOUBLE_BOOST=0
+                     Disable the Space double-boost macro.
+  PSX_KBM_DOUBLE_BOOST_PRESS_MS / _GAP_MS / _HOLD_MS
+                     Double-boost pulse timing (defaults 30 / 30 / 120 ms).
+  PSX_KBM_CONFINE_WINDOW=0
+                     Disable keeping the pointer inside the game window.
+
 See docs/KBM_CONTROLS.md and docs/RUNNING.md for the full table.
 EOF
 }
@@ -73,8 +83,10 @@ echo "Keyboard + mouse: $EXE"
 echo "Disc:             $DISC"
 echo "Mapping:          WASD move, mouse aim, LMB fire, RMB blade, LShift boost, R change weapon, Space double boost."
 echo "Capture:          first LMB in the game window captures; mouse look is combat-only; Escape releases."
+echo "Window:           pointer confined while the game has focus (PSX_KBM_CONFINE_WINDOW=0 disables)."
 echo "Patch:            third-party; not distributed. See docs/KBM_CONTROLS.md"
 export PSX_KBM_DOUBLE_BOOST="${PSX_KBM_DOUBLE_BOOST:-1}"
+export PSX_KBM_CONFINE_WINDOW="${PSX_KBM_CONFINE_WINDOW:-1}"
 exec ./Armored_Core_Recompiled \
     --game "$BUILD_DIR/game.toml" \
     --disc "$DISC" \

@@ -106,16 +106,21 @@ plantilla.
 
 ## Captura del mouse
 
-- El **primer LMB en la ventana del juego** captura el puntero; ese clic se
-  consume y no dispara. Así el cursor no se escapa al escritorio en una sesión
-  con ventana o borderless.
+- El puntero queda **confinado a la ventana del juego mientras tenga foco**
+  (rect del mouse de SDL), incluso antes de que LMB lo capture para la mirada
+  relativa. Esto evita que se escape al escritorio en ventana o borderless.
+  Alt-tab o la pérdida de foco libera el confinamiento;
+  `PSX_KBM_CONFINE_WINDOW=0` lo desactiva.
+- El **primer LMB en la ventana del juego** captura el puntero para la mirada
+  relativa; ese clic se consume y no dispara.
 - En combate el mouse capturado mueve la cámara; los menús y el demo de
   atracción conservan el pad stock y un stick derecho neutro, así que el
   puntero queda capturado pero nada se mueve.
 - Tras la captura, LMB dispara, RMB usa el blade, LShift hace boost y R cambia
   de arma.
-- **Escape** libera el puntero. La pérdida de foco, un menú del host y una
-  pulsación nativa del stick derecho también la liberan.
+- **Escape** libera la captura relativa (el puntero sigue confinado a la
+  ventana). La pérdida de foco, un menú del host y una pulsación nativa del
+  stick derecho también la liberan.
 - La captura persiste entre menús, cinemáticas y Start mientras la salida está
   suspendida, así que volver al combate no exige otro clic.
 
@@ -129,12 +134,30 @@ entrada virtual L3 en combate. Espacio está enlazado dos veces en
 `keybinds.ini`: `cross` mantiene el confirm de menús y `l3` es la entrada del
 macro.
 
-En combate, una pulsación de Espacio emite dos pulsos de Cross (0–30 ms pulsado,
-30–60 ms liberado, 60–110 ms pulsado) y suprime el Cross directo de la misma
-tecla. Suelte y vuelva a pulsar para otro doble boost; mantener Espacio no lo
-repite. En menús el plugin está inactivo, así que Espacio conserva su binding
-Cross y confirma. Para remapearlo, cambie `l3`; mantenga `cross` en la misma
-tecla si quiere que el mismo botón confirme menús.
+En combate, una pulsación de Espacio emite dos pulsos de Cross. Por defecto:
+30 ms de primer pulso, 30 ms de separación y 120 ms de segundo pulso; el segundo
+es más largo para que el juego tenga tiempo de registrar el vuelo/flotación. El
+Cross directo de la misma tecla se suprime. Suelte y vuelva a pulsar para otro
+doble boost; mantener Espacio no lo repite. En menús el plugin está inactivo,
+así que Espacio conserva su binding Cross y confirma.
+
+El timing es configurable:
+
+| Variable | Valor por defecto | Significado |
+|---|---|---|
+| `PSX_KBM_DOUBLE_BOOST_PRESS_MS` | `30` | Primer pulso de Cross |
+| `PSX_KBM_DOUBLE_BOOST_GAP_MS` | `30` | Separación entre los dos pulsos |
+| `PSX_KBM_DOUBLE_BOOST_HOLD_MS` | `120` | Segundo pulso de Cross |
+| `PSX_KBM_DOUBLE_BOOST` | `1` | `0` desactiva el macro |
+
+Ejemplo:
+
+```sh
+PSX_KBM_DOUBLE_BOOST_GAP_MS=20 PSX_KBM_DOUBLE_BOOST_HOLD_MS=180 ./run-kbm-controls.sh
+```
+
+Para remapearlo, cambie `l3`; mantenga `cross` en la misma tecla si quiere que
+el mismo botón confirme menús.
 
 ## Sensibilidad
 
@@ -192,9 +215,10 @@ psxrecomp: KBM mouse look active (P1, True Analogs; sens=0.010 tau=120ms)
 `src/mouse_look.c` registra `psx_mod_set_local_mouse_policy()` con:
 
 - `eligible` = la captura se permite en cualquier punto de la ventana del
-  juego, para que el puntero no escape de una sesión con ventana o borderless.
-  La política sigue controlando foco, menús del host y una pulsación nativa del
-  stick derecho.
+  juego y confina el puntero a esa ventana mientras tenga foco (rect del mouse
+  de SDL, con grab como respaldo), para que el cursor no escape de una sesión
+  con ventana o borderless. La política sigue controlando foco, menús del host
+  y una pulsación nativa del stick derecho.
 - `event` / `sample` = salida solo en combate. Fuera de combate el plugin limpia
   el acumulador y emite el stick derecho neutro; el puntero sigue capturado.
 - En combate, `event` acumula `dx/dy` en una deflexión virtual del stick
@@ -212,10 +236,10 @@ nunca escribe RAM del juego.
 lanzamiento KBM lo exporta como `1`, y el perfil AC6 no lo define. En combate,
 una pulsación de la entrada virtual L3 se convierte en dos pulsos de Cross:
 
-- 0–30 ms: Cross pulsado
-- 30–60 ms: Cross liberado
-- 60–110 ms: Cross pulsado
-- después de 110 ms: liberado
+- primer pulso: `PSX_KBM_DOUBLE_BOOST_PRESS_MS` (30 ms por defecto)
+- separación: `PSX_KBM_DOUBLE_BOOST_GAP_MS` (30 ms por defecto)
+- segundo pulso: `PSX_KBM_DOUBLE_BOOST_HOLD_MS` (120 ms por defecto)
+- después: liberado
 
 El Cross directo de la misma tecla se suprime, así que Espacio no envía además
 un boost simple. Mantener la tecla no repite el macro; suelte y vuelva a pulsar.

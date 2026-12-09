@@ -82,9 +82,9 @@ The optional `kbm-controls` profile uses its own layout in
 `build-kbm-controls/keybinds.ini`: arrows drive the D-pad and menus, WASD
 drives the left stick, the mouse drives the right stick, LMB fires, RMB uses
 the blade, LShift boosts, R changes weapon and Space double-boosts in combat.
-The first LMB press in the game window captures the pointer, keeping it inside
-a windowed/borderless session; mouse look is combat-only and Escape releases.
-See [KBM_CONTROLS.md](KBM_CONTROLS.md).
+The pointer is confined to the game window while it has focus; the first LMB
+captures it for relative look, and Escape releases. See
+[KBM_CONTROLS.md](KBM_CONTROLS.md).
 
 Mouse sensitivity is set before launching the profile:
 
