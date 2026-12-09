@@ -1,16 +1,17 @@
 [English](../AOT_OVERLAYS.md) | **Español**
 
-# Overlays nativos AOT — ingeniería inversa del cargador
+# Overlays nativos AOT — ingeniería inversa del cargador y build estático
 
 Este documento recoge la ingeniería inversa del cargador de FDAT de Armored
-Core (USA) SCUS-94182. Es el documento de evidencia de la fase A del trabajo
-`aot-native-overlays` (tareas T-01 a T-05 del plan).
+Core (USA) SCUS-94182 y el build de overlay estático de la fase B que se
+deriva de ella (tareas T-01 a T-05 del plan y la revisión D-6 de T-06/T-08).
 
-**Esto todavía no es un perfil AOT.** La autoría del perfil (los subcomandos
-`author` / `check`, `aot/profiles/true-analogs.json`, el staging y el cableado
-de CMake) queda bloqueada hasta que una persona acepte el gate del final de
-esta página. Aquí y en el repositorio solo hay metadatos: offsets, tamaños,
-hashes y direcciones. No se commitea ni un byte del juego.
+**§1–§6 son la evidencia de la fase A.** **§7 describe el build de la fase
+B**: el generador de nivel de proyecto que convierte la tabla de RE en código
+nativo de overlay y el flag de CMake que lo enlaza.
+
+Aquí y en el repositorio solo hay metadatos: offsets, tamaños, hashes y
+direcciones. No se commitea ni un byte del juego.
 
 ---
 
@@ -235,6 +236,14 @@ ventana ganadora.
 tienen.** El gate **no** cierra 62/62, así que no se puede autorar un perfil
 AOT a partir de esta tabla hasta que una persona decida lo contrario.
 
+**La degradación es 50/62 mapeados, no una colisión.** El motivo por el que
+el esquema del perfil no servía está en el bloque 5 de abajo: 34 de los 50
+miembros mapeados comparten su par `(dirección, tamaño)` con otro miembro,
+porque el juego carga un miembro cada vez en una ventana compartida. Es una
+propiedad del juego, no un hueco en la tabla de RE. La desviación **D-6**
+(aprobada) lo resuelve descartando el perfil y generando las capturas de
+overlay directamente desde esta tabla — ver §7.
+
 ### Condiciones de cierre (spec §4.2)
 
 | # | Condición | Resultado |
@@ -313,12 +322,17 @@ restantes tienen entre 0 y 12 prólogos cada uno.
    `0x8004ADA0` se pueden expresar como una imagen `fixed_address_extents`
    cada uno. Antes de T-08 hay que cambiar el modelo del perfil, el método del
    pipeline o el alcance de la familia; no es un defecto de la tabla de RE.
+   **Resuelto por D-6:** el perfil se descarta y las capturas se generan
+   directamente desde esta tabla (§7). El compilador estático identifica cada
+   imagen por `(dirección, CRC)`, así que las 34 colisiones dejan de ser un
+   problema.
 
 ### Traspaso de `re_notes` (tarea T-08)
 
-El perfil todavía no existe, así que su bloque `re_notes` no se puede rellenar
-en esta fase. La tabla de RE ya lleva todo lo que el perfil debe repetir, y
-el bloque de abajo es el texto que debe emitir la herramienta de autoría:
+D-6 sustituye el perfil por el generador de §7, así que no hay
+`aot/profiles/true-analogs.json` que rellenar. La tabla de RE lleva todo lo
+que el generador necesita; el bloque de abajo son los metadatos que el
+generador registra en su recibo (`.cache/aot-static/fdat-static.json`):
 
 ```jsonc
 "re_notes": {
@@ -331,21 +345,178 @@ el bloque de abajo es el texto que debe emitir la herramienta de autoría:
 }
 ```
 
-`unmapped` es la lista autoritativa: esos miembros quedan fuera de
-`images[]` y siguen ejecutándose interpretados.
+`unmapped` es la lista autoritativa: esos miembros quedan fuera del build y
+siguen ejecutándose interpretados.
 
 ### Lo que **no** se afirma
 
-- No hay cierre 62/62, no hay perfil, no hay shard, no hay cifra de
-  ejecución nativa.
+- No hay cierre 62/62.
 - No hay paridad ni promesa de 100 % nativo.
 - No se afirma que `0x801C4B40` sea estable entre ejecuciones.
+- Todavía no hay cifra de aceptación en ventana de misión: el criterio de
+  "> 90 % de la ventana de misión no interpretada" se mide en la fase E
+  (PM-2), no aquí.
 
 ---
 
-## 7. Documentos relacionados
+## 7. Fase B — construir el overlay estático (D-6)
+
+### 7.1 Por qué no se usa el flujo oficial de perfil
+
+El perfil AOT del framework (`aot/overlays.json` +
+`psxrecomp/tools/aot_overlay_pipeline.py`) identifica cada imagen por su par
+`(dirección, tamaño)` y **rechaza dos imágenes que compartan uno** con
+`Duplicate configured source`. El cargador de FDAT hace justo eso: 34 de los
+50 miembros mapeados comparten su `(dirección, tamaño)` con otro miembro.
+
+El compilador *estático* no tiene esa regla. `compile_overlays.py --static`
+identifica cada imagen por `(dirección, CRC de la imagen)` y emite una unidad
+de traducción por variante, así que dos miembros con la misma dirección y
+bytes distintos son dos variantes de la misma banda, cada una con su CRC.
+
+D-6 deja el perfil y llama al compilador directamente:
+
+```
+aot/re/true-analogs.slots.json ──► tools/build_fdat_static.py
+                                          │
+                                          ├─ capturas v3 (.cache/aot-static/)
+                                          └─ psxrecomp/tools/compile_overlays.py --static
+                                                     │
+                                                     └─ generated-trueanalogs/overlays_static.c
+                                                        generated-trueanalogs/overlays_static_NNNN.c
+```
+
+El framework se usa como librería (el lector cue → bin y el escáner de
+prólogos) y nunca se modifica.
+
+### 7.2 El generador
+
+```sh
+python3 tools/build_fdat_static.py build \
+  --disc "<tu .cue de True Analogs>" \
+  --game-toml config/kbm-controls.toml \
+  --out-dir generated-trueanalogs \
+  --cache-dir .cache/aot-static \
+  --jobs 6
+```
+
+| Paso | Qué ocurre |
+|---|---|
+| 1 | El cue se resuelve a su track de datos con el lector del framework y se hashea (SHA-1 + MD5). |
+| 2 | Los digests se comparan con `disc_sha1`/`disc_md5` de `aot/re/true-analogs.slots.json`. Una discrepancia sale con **3** (*no aplicable*); el build sigue totalmente interpretado. |
+| 3 | Se lee `GG/COM/FDAT.T` y el payload de cada uno de los **50 miembros mapeados** se contrasta con el SHA-256 del miembro en la tabla. |
+| 4 | Se escribe una captura (esquema `psxrecomp overlay capture v3`) por miembro: `load_addr`, `size`, `guard_bytes: 0`, `bytes_b64`, las entradas de prólogo y los `producer_ranges` con `strict_producer_ranges: true`. |
+| 5 | `compile_overlays.py --static` los compila y escribe el dispatcher más una unidad de traducción por overlay. |
+| 6 | Se verifica el build: `PSX_SHARD_RESULT ok=50 failed=0` y 50 variantes distintas en el dispatcher. Se escribe un recibo con hashes y contadores (nunca bytes) en `.cache/aot-static/fdat-static.json`. |
+
+Las **entradas de prólogo** son el propio `extract_generic.prologue_offsets`
+del framework (`addiu $sp,$sp,-N`, es decir, una reserva real de marco),
+usado como librería.
+
+**Islas de datos.** El miembro 101 (`0x8004ADA0`, 286 720 B) mezcla código con
+dos islas de datos pequeñas. Sin una exclusión explícita el extractor
+estático decodifica esas palabras como instrucciones y la auditoría del C
+generado rechaza el shard. Por eso el generador declara tres intervalos
+productores para ese miembro en vez de uno:
+
+| Intervalo | Bytes | Contenido |
+|---|---|---|
+| `0x8004ADA0`–`0x8004ADB0` | 16 | código |
+| `0x8004ADB0`–`0x8004ADC0` | 16 | **datos**: la cadena `MISSION TIMER` |
+| `0x8004ADC0`–`0x8004C190` | 12 976 | código |
+| `0x8004C190`–`0x8004C1C0` | 48 | **datos**: una tabla de punteros y la cadena `Location Now` |
+| `0x8004C1C0`–`0x80090DA0` | 285 664 | código |
+
+Las entradas que caen dentro de una isla excluida se quitan de la lista de
+semillas.
+
+### 7.3 Resultado medido (True Analogs v1.53, Linux x64, clang 23.1.5)
+
+| Métrica | Valor |
+|---|---|
+| Miembros compilados | **50 / 50** (`PSX_SHARD_RESULT ok=50 failed=0 skipped=0`) |
+| Variantes en el dispatcher | **50** |
+| Identidades exactas de función | 65 221 |
+| Fragmentos interiores aislados | 8 (sobre 2 imágenes) |
+| Tiempo de compilación de los shards | **13 s** (14 s con la lectura del disco) |
+| C generado | **258,5 MB en 53 unidades de traducción** (el dispatcher solo son 18 MB) |
+| Build del runtime con el dispatcher enlazado | 70 s de reloj / 5 min de CPU (`-j6`) |
+| Binario del runtime | **60,1 MB**, frente a 16,5 MB sin dispatcher |
+| Evidencia con `nm` | `psx_overlay_dispatch`, `psx_overlay_static_find_variant` y 65 629 símbolos `ov_*` presentes |
+
+Los 12 miembros no mapeados (2 de datos, 10 de código; **2,3 %** del payload
+con código) siguen interpretados a propósito.
+
+### 7.4 El flag `PSX_AOT_STATIC`
+
+`CMakeLists.txt` declara
+
+```cmake
+set(PSX_AOT_STATIC OFF CACHE BOOL
+    "Link the AOT static overlay dispatcher (overlays_static.c)")
+```
+
+**OFF por defecto**: los builds stock y AC6 no pasan ninguna
+`GAME_OVERLAY_STATIC_C` y quedan intactos. Cuando está ON, el target enlaza
+`${PSX_GAME_C_DIR}/overlays_static.c`; el framework hace glob de las unidades
+`overlays_static_NNNN.c` que tiene al lado y define
+`PSX_HAS_OVERLAY_DISPATCH=1`.
+
+`bootstrap-true-analogs.sh` y `bootstrap-kbm-controls.sh` ejecutan el
+generador después de `generate` y antes de `rebuild`:
+
+| Resultado del generador | Flag | `RESULT_AOT_STATIC` |
+|---|---|---|
+| salida 0 (shards construidos o reutilizados) | `-DPSX_AOT_STATIC=ON` | `built` |
+| salida 3 (el disco no es el de la tabla) | no se pasa | `not-applicable` |
+| cualquier otra salida | — | el bootstrap **aborta** (salida ≠ 0) |
+
+Un fallo con disco coincidente es un fallo duro: el bootstrap nunca cae en
+silencio a un build interpretado.
+
+### 7.5 Smoke test
+
+25 s de arranque + intro sin ventana en el perfil KBM (`build-kbm-controls`):
+
+| Métrica | Valor |
+|---|---|
+| `interp_unsupported.midblock_count` | **0** |
+| `interpreter.aborts` | **0** |
+| `break_guest_vector.count` | **0** |
+| `exit_origin` | `signal_sigterm` (el timeout de 25 s) |
+| ejecución nativa (toda la corrida) | 66,0 % |
+| `overlay_static_entries` | 24 611 entradas, 64 776 variantes compiladas |
+
+El dispatcher sirvió **0** despachos en esa ventana, y es lo esperado: las
+imágenes de FDAT todavía no están residentes en RAM durante el arranque y la
+intro (el cargador de FDAT corre más tarde, cuando se carga una misión). El
+guard CRC se comportó exactamente como está diseñado — se negó a ejecutar
+código compilado estáticamente contra bytes de RAM que no son los bytes del
+disco con los que se compiló, así que el intérprete mantuvo la ejecución
+correcta.
+
+### 7.6 Límites y lo que sigue abierto
+
+- La **aceptación en ventana de misión (> 90 % no interpretado)** es la fase E
+  (PM-2/PM-5): necesita el guion de misión, la ventana de 60 s de
+  `phase_profile` y el baseline A/B. El smoke test de arranque e intro de
+  arriba **no** la mide.
+- 12 de los 62 miembros siguen interpretados (2,3 % del payload con código).
+- La ventana `0x801C4B40` se obtiene en tiempo de ejecución; el guard CRC
+  hace que una dirección equivocada falle de forma segura, pero no está
+  demostrado que sea estable entre ejecuciones.
+- El build hace crecer el binario de 16,5 MB a 60,1 MB y el paso incremental
+  de overlays de 0 s a ~14 s (los shards) más ~70 s (el enlazado del runtime).
+- El disco stock y el perfil AC6 no tienen AOT: la tabla de FDAT describe el
+  disco parcheado de True Analogs y cualquier otro disco es *no aplicable*
+  (salida 3).
+
+---
+
+## 8. Documentos relacionados
 
 - [Parche True Analogs](TRUE_ANALOGS.md) / [True Analogs patch](../TRUE_ANALOGS.md)
+- [Ejecutar el juego](RUNNING.md) / [running the game](../RUNNING.md)
 - [Estado y preguntas frecuentes](STATUS_AND_FAQ.md) / [status and FAQ](../STATUS_AND_FAQ.md)
-- [Legal](LEGAL.md) — los shards y el perfil se generan localmente desde tu
-  propio disco y nunca se distribuyen.
+- [Legal](LEGAL.md) — los shards y las capturas se generan localmente desde
+  tu propio disco y nunca se distribuyen.

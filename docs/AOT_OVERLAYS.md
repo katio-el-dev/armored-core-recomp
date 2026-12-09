@@ -1,14 +1,15 @@
 **English** | [Español](es/AOT_OVERLAYS.md)
 
-# AOT native overlays — loader reverse engineering
+# AOT native overlays — loader reverse engineering and static build
 
 This document records the reverse engineering of the FDAT loader of Armored
-Core (USA) SCUS-94182. It is the evidence document of phase A of the
-`aot-native-overlays` work (plan tasks T-01 to T-05).
+Core (USA) SCUS-94182 and the phase-B static overlay build that follows from
+it (plan tasks T-01 to T-05 and the D-6 revision of T-06/T-08).
 
-**This is not an AOT profile yet.** The profile authoring (`author` / `check`
-subcommands, `aot/profiles/true-analogs.json`, staging and the CMake wiring)
-is blocked until the gate at the bottom of this page is accepted by a human.
+**§1–§6 are the phase-A evidence.** **§7 describes the phase-B build**: the
+project-level generator that turns the RE table into native overlay code and
+the CMake flag that links it.
+
 Only metadata is stored here and in the repository: offsets, sizes, hashes
 and addresses. No byte of the game is committed.
 
@@ -230,6 +231,14 @@ member for the winning base, `runner-up` is the second best candidate,
 does **not** close 62/62, so no AOT profile may be authored from this table
 until a human decides otherwise.
 
+**The degradation is 50/62 mapped, not a collision.** The reason the profile
+schema could not be used is recorded in blocker 5 below: 34 of the 50 mapped
+members share an `(address, size)` pair with another member, because the game
+loads one member at a time into a shared window. That is a property of the
+game, not a hole in the RE table. Deviation **D-6** (approved) resolves it by
+dropping the profile entirely and generating the overlay captures from this
+table directly — see §7.
+
 ### Closure conditions (spec §4.2)
 
 | # | Condition | Result |
@@ -307,12 +316,16 @@ prologues each.
    `fixed_address_extents` image each. Before T-08 the profile model, the
    pipeline method or the scope of the family has to change — this is not a
    defect of the RE table.
+   **Resolved by D-6:** the profile is dropped and the captures are generated
+   from this table directly (§7). The static compiler keys every image by
+   `(address, CRC)`, so the 34 collisions are no longer a problem.
 
 ### `re_notes` handoff (task T-08)
 
-The profile does not exist yet, so its `re_notes` block cannot be filled in
-this phase. The RE table already carries everything the profile has to
-repeat, and the block below is the text the authoring tool should emit:
+D-6 replaces the profile with the generator of §7, so there is no
+`aot/profiles/true-analogs.json` to fill in. The RE table carries everything
+the generator needs; the block below is the metadata the generator records in
+its receipt (`.cache/aot-static/fdat-static.json`):
 
 ```jsonc
 "re_notes": {
@@ -325,20 +338,173 @@ repeat, and the block below is the text the authoring tool should emit:
 }
 ```
 
-`unmapped` is the authoritative list: those members stay out of `images[]`
+`unmapped` is the authoritative list: those members stay out of the build
 and keep running interpreted.
 
 ### What is *not* claimed
 
-- No 62/62 closure, no profile, no shard, no native-share figure.
+- No 62/62 closure.
 - No parity and no 100 % native promise.
 - No claim that `0x801C4B40` is stable across runs.
+- No mission-window acceptance figure yet: the "> 90 % of the mission window
+  not interpreted" criterion is measured in phase E (PM-2), not here.
 
 ---
 
-## 7. Related documents
+## 7. Phase B — building the static overlay (D-6)
+
+### 7.1 Why the official profile flow is not used
+
+The framework's AOT profile (`aot/overlays.json` +
+`psxrecomp/tools/aot_overlay_pipeline.py`) identifies every image by its
+`(address, size)` pair and **rejects two images that share one** with
+`Duplicate configured source`. The FDAT loader does exactly that: 34 of the 50
+mapped members share their `(address, size)` with another member.
+
+The *static* compiler does not have that rule. `compile_overlays.py --static`
+keys every image by `(address, image CRC)` and emits one translation unit per
+variant, so two members with the same address and different bytes are two
+variants of the same band, guarded by their own CRC.
+
+D-6 therefore drops the profile and drives the compiler directly:
+
+```
+aot/re/true-analogs.slots.json ──► tools/build_fdat_static.py
+                                          │
+                                          ├─ captures v3 (.cache/aot-static/)
+                                          └─ psxrecomp/tools/compile_overlays.py --static
+                                                     │
+                                                     └─ generated-trueanalogs/overlays_static.c
+                                                        generated-trueanalogs/overlays_static_NNNN.c
+```
+
+The framework is used as a library (the cue → bin reader and the prologue
+scanner) and is never modified.
+
+### 7.2 The generator
+
+```sh
+python3 tools/build_fdat_static.py build \
+  --disc "<your True Analogs .cue>" \
+  --game-toml config/kbm-controls.toml \
+  --out-dir generated-trueanalogs \
+  --cache-dir .cache/aot-static \
+  --jobs 6
+```
+
+| Step | What happens |
+|---|---|
+| 1 | The cue is resolved to its data track with the framework's reader and hashed (SHA-1 + MD-5). |
+| 2 | The digests are compared against `disc_sha1`/`disc_md5` of `aot/re/true-analogs.slots.json`. A mismatch exits **3** (*not applicable*); the build then stays fully interpreted. |
+| 3 | `GG/COM/FDAT.T` is read and the payload of each of the **50 mapped** members is checked against the member's SHA-256 in the table. |
+| 4 | One capture (schema `psxrecomp overlay capture v3`) is written per member: `load_addr`, `size`, `guard_bytes: 0`, `bytes_b64`, the prologue entries, and the `producer_ranges` with `strict_producer_ranges: true`. |
+| 5 | `compile_overlays.py --static` compiles them and writes the dispatcher plus one translation unit per overlay. |
+| 6 | The build is checked: `PSX_SHARD_RESULT ok=50 failed=0` and 50 distinct variants in the dispatcher. A receipt with hashes and counters (never bytes) is written to `.cache/aot-static/fdat-static.json`. |
+
+**Prologue entries** are the framework's own `extract_generic.prologue_offsets`
+(`addiu $sp,$sp,-N`, i.e. a real frame allocation), used as a library.
+
+**Data islands.** Member 101 (`0x8004ADA0`, 286 720 B) mixes code with two
+small data islands. Without an explicit exclusion the static extractor decodes
+those words as instructions and the generated-C audit rejects the shard. The
+generator therefore declares three producer intervals for that member instead
+of one:
+
+| Interval | Bytes | Content |
+|---|---|---|
+| `0x8004ADA0`–`0x8004ADB0` | 16 | code |
+| `0x8004ADB0`–`0x8004ADC0` | 16 | **data**: the string `MISSION TIMER` |
+| `0x8004ADC0`–`0x8004C190` | 12 976 | code |
+| `0x8004C190`–`0x8004C1C0` | 48 | **data**: a pointer table and the string `Location Now` |
+| `0x8004C1C0`–`0x80090DA0` | 285 664 | code |
+
+Entries that fall inside an excluded island are dropped from the seed list.
+
+### 7.3 Measured result (True Analogs v1.53, Linux x64, clang 23.1.5)
+
+| Metric | Value |
+|---|---|
+| Members compiled | **50 / 50** (`PSX_SHARD_RESULT ok=50 failed=0 skipped=0`) |
+| Variants in the dispatcher | **50** |
+| Exact function identities | 65 221 |
+| Isolated interior fragments | 8 (over 2 images) |
+| Time to compile the shards | **13 s** (14 s including the disc read) |
+| Generated C | **258.5 MB in 53 translation units** (the dispatcher alone is 18 MB) |
+| Runtime build with the dispatcher linked | 70 s wall / 5 min CPU (`-j6`) |
+| Runtime binary | **60.1 MB**, up from 16.5 MB without the dispatcher |
+| `nm` evidence | `psx_overlay_dispatch`, `psx_overlay_static_find_variant` and 65 629 `ov_*` symbols present |
+
+The 12 unmapped members (2 data members, 10 code members; **2.3 %** of the
+code-bearing payload) stay interpreted by design.
+
+### 7.4 The `PSX_AOT_STATIC` flag
+
+`CMakeLists.txt` declares
+
+```cmake
+set(PSX_AOT_STATIC OFF CACHE BOOL
+    "Link the AOT static overlay dispatcher (overlays_static.c)")
+```
+
+**OFF by default**: the stock and AC6 builds pass no `GAME_OVERLAY_STATIC_C`
+at all and are bit-for-bit unchanged. When it is ON, the target links
+`${PSX_GAME_C_DIR}/overlays_static.c`; the framework globs the
+`overlays_static_NNNN.c` units beside it and defines
+`PSX_HAS_OVERLAY_DISPATCH=1`.
+
+`bootstrap-true-analogs.sh` and `bootstrap-kbm-controls.sh` run the generator
+after `generate` and before `rebuild`:
+
+| Generator result | Flag | `RESULT_AOT_STATIC` |
+|---|---|---|
+| exit 0 (shards built or reused) | `-DPSX_AOT_STATIC=ON` | `built` |
+| exit 3 (the disc is not the one in the table) | not passed | `not-applicable` |
+| any other exit | — | the bootstrap **aborts** (exit ≠ 0) |
+
+A failure with a matching disc is a hard failure: the bootstrap never
+silently falls back to an interpreted build.
+
+### 7.5 Smoke test
+
+25 s of headless boot + intro on the KBM profile (`build-kbm-controls`):
+
+| Metric | Value |
+|---|---|
+| `interp_unsupported.midblock_count` | **0** |
+| `interpreter.aborts` | **0** |
+| `break_guest_vector.count` | **0** |
+| `exit_origin` | `signal_sigterm` (the 25 s timeout) |
+| native share (whole run) | 66.0 % |
+| `overlay_static_entries` | 24 611 entries, 64 776 variants compiled in |
+
+The dispatcher served **0** dispatches in that window, and that is expected:
+the FDAT images are not resident in RAM yet during boot and intro (the FDAT
+loader runs later, when a mission loads). The CRC guard behaved exactly as
+designed — it refused to run statically-compiled code against RAM bytes that
+are not the disc bytes it was compiled from, so the interpreter kept the
+execution correct.
+
+### 7.6 Limits and what is still open
+
+- The **mission-window acceptance (> 90 % not interpreted)** is phase E
+  (PM-2/PM-5): it needs the mission script, the 60 s `phase_profile` window
+  and the A/B baseline. It is **not** measured by the boot-and-intro smoke
+  test above.
+- 12 of 62 members stay interpreted (2.3 % of the code-bearing payload).
+- The `0x801C4B40` window is runtime-derived; the CRC guard makes a wrong
+  address fail safe, but it is not proven stable across runs.
+- The build grows the binary from 16.5 MB to 60.1 MB and the incremental
+  overlay step from 0 s to ~14 s (the shards) plus ~70 s (the runtime link).
+- The stock disc and the AC6 profile have no AOT at all: the FDAT table
+  describes the patched True Analogs disc, and any other disc is *not
+  applicable* (exit 3).
+
+---
+
+## 8. Related documents
 
 - [True Analogs patch](TRUE_ANALOGS.md) / [parche True Analogs](es/TRUE_ANALOGS.md)
+- [Running the game](RUNNING.md) / [ejecutar el juego](es/RUNNING.md)
 - [Status and FAQ](STATUS_AND_FAQ.md) / [estado y preguntas](es/STATUS_AND_FAQ.md)
-- [Legal](LEGAL.md) — the shards and the profile are generated locally from
+- [Legal](LEGAL.md) — the shards and the captures are generated locally from
   your own disc and are never distributed.
