@@ -1,8 +1,596 @@
 {
+  "captures": [
+    {
+      "capture": "build-trueanalogs/overlay_captures.json",
+      "load_addr": "0x80002000",
+      "match": false,
+      "size": 8196
+    },
+    {
+      "capture": "build-trueanalogs/overlay_captures.json",
+      "load_addr": "0x80011000",
+      "match": false,
+      "size": 4100
+    },
+    {
+      "capture": "build-trueanalogs/overlay_captures.json",
+      "load_addr": "0x80017000",
+      "match": false,
+      "size": 4100
+    },
+    {
+      "capture": "build-trueanalogs/overlay_captures.json",
+      "load_addr": "0x8002A000",
+      "match": false,
+      "size": 4100
+    },
+    {
+      "byte_exact": true,
+      "capture": "build-trueanalogs/overlay_captures.json",
+      "container_offset": "0x18E3260",
+      "implied_base": "0x8004ADA0",
+      "load_addr": "0x8004C000",
+      "match": true,
+      "size": 106500,
+      "slot": 101,
+      "slot_offset": "0x1260"
+    },
+    {
+      "byte_exact": true,
+      "capture": "build-trueanalogs/overlay_captures.json",
+      "container_offset": "0x18FE260",
+      "implied_base": "0x8004ADA0",
+      "load_addr": "0x80067000",
+      "match": true,
+      "size": 77828,
+      "slot": 101,
+      "slot_offset": "0x1C260"
+    },
+    {
+      "byte_exact": true,
+      "capture": "build-trueanalogs/overlay_captures.json",
+      "container_offset": "0x1912260",
+      "implied_base": "0x8004ADA0",
+      "load_addr": "0x8007B000",
+      "match": true,
+      "size": 24580,
+      "slot": 101,
+      "slot_offset": "0x30260"
+    },
+    {
+      "byte_exact": true,
+      "capture": "build-trueanalogs/overlay_captures.json",
+      "container_offset": "0x1919260",
+      "implied_base": "0x8004ADA0",
+      "load_addr": "0x80082000",
+      "match": true,
+      "size": 8196,
+      "slot": 101,
+      "slot_offset": "0x37260"
+    },
+    {
+      "byte_exact": true,
+      "capture": "build-trueanalogs/overlay_captures.json",
+      "container_offset": "0x191C260",
+      "implied_base": "0x8004ADA0",
+      "load_addr": "0x80085000",
+      "match": true,
+      "size": 12292,
+      "slot": 101,
+      "slot_offset": "0x3A260"
+    },
+    {
+      "byte_exact": true,
+      "capture": "build-trueanalogs/overlay_captures.json",
+      "container_offset": "0x1920260",
+      "implied_base": "0x8004ADA0",
+      "load_addr": "0x80089000",
+      "match": true,
+      "size": 8196,
+      "slot": 101,
+      "slot_offset": "0x3E260"
+    },
+    {
+      "byte_exact": true,
+      "capture": "build-trueanalogs/overlay_captures.json",
+      "container_offset": "0xCC0",
+      "implied_base": "0x801C4B40",
+      "load_addr": "0x801C5000",
+      "match": true,
+      "size": 4100,
+      "slot": 0,
+      "slot_offset": "0x4C0"
+    },
+    {
+      "byte_exact": true,
+      "capture": "build-trueanalogs/overlay_captures.json",
+      "container_offset": "0x2CC0",
+      "implied_base": "0x801C4B40",
+      "load_addr": "0x801C7000",
+      "match": true,
+      "size": 16388,
+      "slot": 0,
+      "slot_offset": "0x24C0"
+    },
+    {
+      "capture": "build-kbm-controls/overlay_captures.json",
+      "load_addr": "0x80002000",
+      "match": false,
+      "size": 8196
+    },
+    {
+      "capture": "build-kbm-controls/overlay_captures.json",
+      "load_addr": "0x80011000",
+      "match": false,
+      "size": 4100
+    },
+    {
+      "capture": "build-kbm-controls/overlay_captures.json",
+      "load_addr": "0x80017000",
+      "match": false,
+      "size": 4100
+    },
+    {
+      "capture": "build-kbm-controls/overlay_captures.json",
+      "load_addr": "0x8002A000",
+      "match": false,
+      "size": 4100
+    },
+    {
+      "byte_exact": true,
+      "capture": "build-kbm-controls/overlay_captures.json",
+      "container_offset": "0x185FA60",
+      "delta": "0x7E7ED5A0",
+      "load_addr": "0x8004D000",
+      "match": true,
+      "size": 4100,
+      "slot": null
+    },
+    {
+      "byte_exact": true,
+      "capture": "build-kbm-controls/overlay_captures.json",
+      "container_offset": "0x1861A60",
+      "delta": "0x7E7ED5A0",
+      "load_addr": "0x8004F000",
+      "match": true,
+      "size": 12292,
+      "slot": null
+    },
+    {
+      "byte_exact": true,
+      "capture": "build-kbm-controls/overlay_captures.json",
+      "container_offset": "0x1869A60",
+      "delta": "0x7E7ED5A0",
+      "load_addr": "0x80057000",
+      "match": true,
+      "size": 4100,
+      "slot": null
+    },
+    {
+      "byte_exact": true,
+      "capture": "build-kbm-controls/overlay_captures.json",
+      "container_offset": "0x186BA60",
+      "delta": "0x7E7ED5A0",
+      "load_addr": "0x80059000",
+      "match": true,
+      "size": 4100,
+      "slot": null
+    },
+    {
+      "byte_exact": true,
+      "capture": "build-kbm-controls/overlay_captures.json",
+      "container_offset": "0x186DA60",
+      "delta": "0x7E7ED5A0",
+      "load_addr": "0x8005B000",
+      "match": true,
+      "size": 4100,
+      "slot": null
+    },
+    {
+      "byte_exact": true,
+      "capture": "build-kbm-controls/overlay_captures.json",
+      "container_offset": "0x186FA60",
+      "delta": "0x7E7ED5A0",
+      "load_addr": "0x8005D000",
+      "match": true,
+      "size": 4100,
+      "slot": null
+    },
+    {
+      "byte_exact": true,
+      "capture": "build-kbm-controls/overlay_captures.json",
+      "container_offset": "0x1871A60",
+      "delta": "0x7E7ED5A0",
+      "load_addr": "0x8005F000",
+      "match": true,
+      "size": 8196,
+      "slot": null
+    },
+    {
+      "byte_exact": true,
+      "capture": "build-kbm-controls/overlay_captures.json",
+      "container_offset": "0x1876A60",
+      "delta": "0x7E7ED5A0",
+      "load_addr": "0x80064000",
+      "match": true,
+      "size": 12292,
+      "slot": null
+    },
+    {
+      "byte_exact": true,
+      "capture": "build-kbm-controls/overlay_captures.json",
+      "container_offset": "0x187AA60",
+      "delta": "0x7E7ED5A0",
+      "load_addr": "0x80068000",
+      "match": true,
+      "size": 4100,
+      "slot": null
+    },
+    {
+      "byte_exact": true,
+      "capture": "build-kbm-controls/overlay_captures.json",
+      "container_offset": "0x1885A60",
+      "delta": "0x7E7ED5A0",
+      "load_addr": "0x80073000",
+      "match": true,
+      "size": 8196,
+      "slot": null
+    },
+    {
+      "byte_exact": true,
+      "capture": "build-kbm-controls/overlay_captures.json",
+      "container_offset": "0x1898A60",
+      "delta": "0x7E7ED5A0",
+      "load_addr": "0x80086000",
+      "match": true,
+      "size": 4100,
+      "slot": null
+    },
+    {
+      "byte_exact": true,
+      "capture": "build-kbm-controls/overlay_captures.json",
+      "container_offset": "0x18A8A60",
+      "delta": "0x7E7ED5A0",
+      "load_addr": "0x80096000",
+      "match": true,
+      "size": 4100,
+      "slot": null
+    },
+    {
+      "byte_exact": true,
+      "capture": "build-kbm-controls/overlay_captures.json",
+      "container_offset": "0x18ACA60",
+      "delta": "0x7E7ED5A0",
+      "load_addr": "0x8009A000",
+      "match": true,
+      "size": 12292,
+      "slot": null
+    },
+    {
+      "byte_exact": true,
+      "capture": "build-kbm-controls/overlay_captures.json",
+      "container_offset": "0x18C0A60",
+      "delta": "0x7E7ED5A0",
+      "load_addr": "0x800AE000",
+      "match": true,
+      "size": 4100,
+      "slot": null
+    },
+    {
+      "byte_exact": true,
+      "capture": "build-kbm-controls/overlay_captures.json",
+      "container_offset": "0x18C7A60",
+      "delta": "0x7E7ED5A0",
+      "load_addr": "0x800B5000",
+      "match": true,
+      "size": 4100,
+      "slot": null
+    },
+    {
+      "capture": "build-ac6-controls/overlay_captures.json",
+      "load_addr": "0x80002000",
+      "match": false,
+      "size": 8196
+    },
+    {
+      "capture": "build-ac6-controls/overlay_captures.json",
+      "load_addr": "0x80011000",
+      "match": false,
+      "size": 4100
+    },
+    {
+      "capture": "build-ac6-controls/overlay_captures.json",
+      "load_addr": "0x80017000",
+      "match": false,
+      "size": 4100
+    },
+    {
+      "capture": "build-ac6-controls/overlay_captures.json",
+      "load_addr": "0x8002A000",
+      "match": false,
+      "size": 4100
+    },
+    {
+      "byte_exact": true,
+      "capture": "build-ac6-controls/overlay_captures.json",
+      "container_offset": "0x185FA60",
+      "delta": "0x7E7ED5A0",
+      "load_addr": "0x8004D000",
+      "match": true,
+      "size": 20484,
+      "slot": null
+    },
+    {
+      "byte_exact": true,
+      "capture": "build-ac6-controls/overlay_captures.json",
+      "container_offset": "0x1869A60",
+      "delta": "0x7E7ED5A0",
+      "load_addr": "0x80057000",
+      "match": true,
+      "size": 4100,
+      "slot": null
+    },
+    {
+      "byte_exact": true,
+      "capture": "build-ac6-controls/overlay_captures.json",
+      "container_offset": "0x186BA60",
+      "delta": "0x7E7ED5A0",
+      "load_addr": "0x80059000",
+      "match": true,
+      "size": 4100,
+      "slot": null
+    },
+    {
+      "byte_exact": true,
+      "capture": "build-ac6-controls/overlay_captures.json",
+      "container_offset": "0x186DA60",
+      "delta": "0x7E7ED5A0",
+      "load_addr": "0x8005B000",
+      "match": true,
+      "size": 24580,
+      "slot": null
+    },
+    {
+      "byte_exact": true,
+      "capture": "build-ac6-controls/overlay_captures.json",
+      "container_offset": "0x1876A60",
+      "delta": "0x7E7ED5A0",
+      "load_addr": "0x80064000",
+      "match": true,
+      "size": 12292,
+      "slot": null
+    },
+    {
+      "byte_exact": true,
+      "capture": "build-ac6-controls/overlay_captures.json",
+      "container_offset": "0x187AA60",
+      "delta": "0x7E7ED5A0",
+      "load_addr": "0x80068000",
+      "match": true,
+      "size": 4100,
+      "slot": null
+    },
+    {
+      "byte_exact": true,
+      "capture": "build-ac6-controls/overlay_captures.json",
+      "container_offset": "0x1885A60",
+      "delta": "0x7E7ED5A0",
+      "load_addr": "0x80073000",
+      "match": true,
+      "size": 8196,
+      "slot": null
+    },
+    {
+      "byte_exact": true,
+      "capture": "build-ac6-controls/overlay_captures.json",
+      "container_offset": "0x1898A60",
+      "delta": "0x7E7ED5A0",
+      "load_addr": "0x80086000",
+      "match": true,
+      "size": 4100,
+      "slot": null
+    },
+    {
+      "byte_exact": true,
+      "capture": "build-ac6-controls/overlay_captures.json",
+      "container_offset": "0x18A8A60",
+      "delta": "0x7E7ED5A0",
+      "load_addr": "0x80096000",
+      "match": true,
+      "size": 4100,
+      "slot": null
+    },
+    {
+      "byte_exact": true,
+      "capture": "build-ac6-controls/overlay_captures.json",
+      "container_offset": "0x18ACA60",
+      "delta": "0x7E7ED5A0",
+      "load_addr": "0x8009A000",
+      "match": true,
+      "size": 12292,
+      "slot": null
+    },
+    {
+      "byte_exact": true,
+      "capture": "build-ac6-controls/overlay_captures.json",
+      "container_offset": "0x18C0A60",
+      "delta": "0x7E7ED5A0",
+      "load_addr": "0x800AE000",
+      "match": true,
+      "size": 4100,
+      "slot": null
+    },
+    {
+      "byte_exact": true,
+      "capture": "build-ac6-controls/overlay_captures.json",
+      "container_offset": "0x18C7A60",
+      "delta": "0x7E7ED5A0",
+      "load_addr": "0x800B5000",
+      "match": true,
+      "size": 4100,
+      "slot": null
+    }
+  ],
   "container": "GG/COM/FDAT.T",
   "count": 205,
   "disc_md5": "5b882972164065d8f72bd8a0c64f2fc0",
   "disc_sha1": "40e3843a251ef75db90745d507623edb44b11d4d",
+  "exe": {
+    "caller": {
+      "code": {
+        "entry_window_table": [
+          {
+            "file_offset": "0x166C",
+            "instructions": [
+              "0x80011E60: 80030C1C  lb $v1,3100($zr)",
+              "0x80011E64: 03E00008  jr $ra",
+              "0x80011E68: 00000000  nop",
+              "0x80011E6C: 3C028004  lui $v0,0x8004",
+              "0x80011E70: 24429CB8  addiu $v0,$v0,0x9CB8",
+              "0x80011E74: 3C038005  lui $v1,0x8005",
+              "0x80011E78: 2463ADA0  addiu $v1,$v1,0xADA0",
+              "0x80011E7C: AC400000  sw $zr,0($v0)",
+              "0x80011E80: 24420004  addiu $v0,$v0,0x4",
+              "0x80011E84: 0043082B  sltu $at,$v0,$v1"
+            ],
+            "pc": "0x80011E6C"
+          }
+        ],
+        "fdat_destination_load": [
+          {
+            "file_offset": "0x19E8",
+            "instructions": [
+              "0x800121DC: 0C00B05F  jal 0x8002C17C",
+              "0x800121E0: 00003821  addu $a3,$zr,$zr",
+              "0x800121E4: 24040001  addiu $a0,$zr,0x1",
+              "0x800121E8: 3C068001  lui $a2,0x8001",
+              "0x800121EC: 8CC612C8  lw $a2,4808($a2)",
+              "0x800121F0: 0C005979  jal 0x800165E4",
+              "0x800121F4: 24050065  addiu $a1,$zr,0x65",
+              "0x800121F8: 0C00AFFA  jal 0x8002BFE8",
+              "0x800121FC: 00002021  addu $a0,$zr,$zr",
+              "0x80012200: 3C048001  lui $a0,0x8001"
+            ],
+            "pc": "0x800121E8"
+          },
+          {
+            "file_offset": "0x1C50",
+            "instructions": [
+              "0x80012444: 0C00554E  jal 0x80015538",
+              "0x80012448: 00063083  sra $a2,$a2,2",
+              "0x8001244C: 24040002  addiu $a0,$zr,0x2",
+              "0x80012450: 3C068001  lui $a2,0x8001",
+              "0x80012454: 8CC612C8  lw $a2,4808($a2)",
+              "0x80012458: 0C005979  jal 0x800165E4",
+              "0x8001245C: 240500C9  addiu $a1,$zr,0xC9",
+              "0x80012460: 0C026D05  jal 0x8009B414",
+              "0x80012464: 00000000  nop",
+              "0x80012468: 0C00486B  jal 0x800121AC"
+            ],
+            "pc": "0x80012450"
+          },
+          {
+            "file_offset": "0x1CD8",
+            "instructions": [
+              "0x800124CC: 24040002  addiu $a0,$zr,0x2",
+              "0x800124D0: 08004944  j 0x80012510",
+              "0x800124D4: 00000000  nop",
+              "0x800124D8: 3C068001  lui $a2,0x8001",
+              "0x800124DC: 8CC612C8  lw $a2,4808($a2)",
+              "0x800124E0: 08004942  j 0x80012508",
+              "0x800124E4: 240500CA  addiu $a1,$zr,0xCA",
+              "0x800124E8: 24040002  addiu $a0,$zr,0x2",
+              "0x800124EC: 3C068001  lui $a2,0x8001",
+              "0x800124F0: 8CC612C8  lw $a2,4808($a2)"
+            ],
+            "pc": "0x800124D8"
+          },
+          {
+            "file_offset": "0x1CEC",
+            "instructions": [
+              "0x800124E0: 08004942  j 0x80012508",
+              "0x800124E4: 240500CA  addiu $a1,$zr,0xCA",
+              "0x800124E8: 24040002  addiu $a0,$zr,0x2",
+              "0x800124EC: 3C068001  lui $a2,0x8001",
+              "0x800124F0: 8CC612C8  lw $a2,4808($a2)",
+              "0x800124F4: 08004942  j 0x80012508",
+              "0x800124F8: 240500CB  addiu $a1,$zr,0xCB",
+              "0x800124FC: 3C068001  lui $a2,0x8001",
+              "0x80012500: 8CC612C8  lw $a2,4808($a2)",
+              "0x80012504: 240500CC  addiu $a1,$zr,0xCC"
+            ],
+            "pc": "0x800124EC"
+          },
+          {
+            "file_offset": "0x1CFC",
+            "instructions": [
+              "0x800124F0: 8CC612C8  lw $a2,4808($a2)",
+              "0x800124F4: 08004942  j 0x80012508",
+              "0x800124F8: 240500CB  addiu $a1,$zr,0xCB",
+              "0x800124FC: 3C068001  lui $a2,0x8001",
+              "0x80012500: 8CC612C8  lw $a2,4808($a2)",
+              "0x80012504: 240500CC  addiu $a1,$zr,0xCC",
+              "0x80012508: 0C005979  jal 0x800165E4",
+              "0x8001250C: 00000000  nop",
+              "0x80012510: 3C028005  lui $v0,0x8005",
+              "0x80012514: 8C42ADA4  lw $v0,-21084($v0)"
+            ],
+            "pc": "0x800124FC"
+          }
+        ],
+        "member_load_routine": [
+          {
+            "file_offset": "0x5E28",
+            "instructions": [
+              "0x8001661C: 8C420000  lw $v0,0($v0)",
+              "0x80016620: 00031840  sll $v1,$v1,1",
+              "0x80016624: 00621821  addu $v1,$v1,$v0",
+              "0x80016628: 94650000  lhu $a1,0($v1)",
+              "0x8001662C: 94620002  lhu $v0,2($v1)",
+              "0x80016630: 27A60010  addiu $a2,$sp,0x10",
+              "0x80016634: 0C005682  jal 0x80015A08",
+              "0x80016638: 00458023  subu $s0,$v0,$a1",
+              "0x8001663C: 27A40010  addiu $a0,$sp,0x10",
+              "0x80016640: 02202821  addu $a1,$s1,$zr"
+            ],
+            "pc": "0x80016628"
+          }
+        ],
+        "member_size_routine": [
+          {
+            "file_offset": "0x55A8",
+            "instructions": [
+              "0x80015D9C: 8C22A2A4  lw $v0,-23900($at)",
+              "0x80015DA0: 00052840  sll $a1,$a1,1",
+              "0x80015DA4: 00A22821  addu $a1,$a1,$v0",
+              "0x80015DA8: 94A30000  lhu $v1,0($a1)",
+              "0x80015DAC: 94A20002  lhu $v0,2($a1)",
+              "0x80015DB0: 00000000  nop",
+              "0x80015DB4: 00431023  subu $v0,$v0,$v1",
+              "0x80015DB8: 03E00008  jr $ra",
+              "0x80015DBC: 000212C0  sll $v0,$v0,11",
+              "0x80015DC0: 03E00008  jr $ra"
+            ],
+            "pc": "0x80015DA8"
+          }
+        ]
+      },
+      "literals": {
+        "0x8004ADA0": [
+          {
+            "file_offset": "0xAC8",
+            "runtime": "0x800112C8"
+          }
+        ],
+        "0x801C4B40": []
+      }
+    },
+    "entry": "0x80011E6C",
+    "load": "0x80011000",
+    "path": "SCUS_941.82",
+    "sha256": "e7fe7b20b8b385b6372764798dac8f14185d5a51db5cbef94104265c1ecb47f9",
+    "text_size": "0x29000"
+  },
   "game_id": "SCUS-94182",
   "nonempty": 62,
   "schema": "armored-core fdat slots v1",
@@ -12,7 +600,7 @@
       "end_sector": "0x0011",
       "evidence": {
         "caller_check": false,
-        "capture_check": false,
+        "capture_check": true,
         "jal_inside": 23,
         "jal_targets": 101,
         "prologues": 36,
@@ -23,13 +611,13 @@
       "file_offset": "0x800",
       "index": 0,
       "load_addr": "0x801C4B40",
-      "method": "jal-fit",
+      "method": "jal-fit+capture",
       "sha256": "b052d16e66ff6fa757f363bda13b8fd6da2d7080290b580e229bb1677f41ade5",
       "size": "0x8000",
       "start_sector": "0x0001"
     },
     {
-      "confidence": "high",
+      "confidence": "medium",
       "end_sector": "0x0085",
       "evidence": {
         "caller_check": false,
@@ -38,6 +626,7 @@
         "jal_targets": 57,
         "prologues": 28,
         "runner_up": 2,
+        "runtime_derived": true,
         "score": 8,
         "strict_pass": true
       },
@@ -92,7 +681,7 @@
       "start_sector": "0x024E"
     },
     {
-      "confidence": "high",
+      "confidence": "medium",
       "end_sector": "0x035C",
       "evidence": {
         "caller_check": false,
@@ -101,6 +690,7 @@
         "jal_targets": 120,
         "prologues": 57,
         "runner_up": 4,
+        "runtime_derived": true,
         "score": 27,
         "strict_pass": true
       },
@@ -155,7 +745,7 @@
       "start_sector": "0x04D3"
     },
     {
-      "confidence": "high",
+      "confidence": "medium",
       "end_sector": "0x0590",
       "evidence": {
         "caller_check": false,
@@ -164,6 +754,7 @@
         "jal_targets": 76,
         "prologues": 58,
         "runner_up": 4,
+        "runtime_derived": true,
         "score": 16,
         "strict_pass": true
       },
@@ -176,7 +767,7 @@
       "start_sector": "0x0587"
     },
     {
-      "confidence": "high",
+      "confidence": "medium",
       "end_sector": "0x06B3",
       "evidence": {
         "caller_check": false,
@@ -185,6 +776,7 @@
         "jal_targets": 137,
         "prologues": 69,
         "runner_up": 4,
+        "runtime_derived": true,
         "score": 26,
         "strict_pass": true
       },
@@ -218,7 +810,7 @@
       "start_sector": "0x07FE"
     },
     {
-      "confidence": "high",
+      "confidence": "medium",
       "end_sector": "0x08B6",
       "evidence": {
         "caller_check": false,
@@ -227,6 +819,7 @@
         "jal_targets": 102,
         "prologues": 34,
         "runner_up": 3,
+        "runtime_derived": true,
         "score": 19,
         "strict_pass": true
       },
@@ -281,7 +874,7 @@
       "start_sector": "0x09F6"
     },
     {
-      "confidence": "high",
+      "confidence": "medium",
       "end_sector": "0x0AA5",
       "evidence": {
         "caller_check": false,
@@ -290,6 +883,7 @@
         "jal_targets": 106,
         "prologues": 35,
         "runner_up": 3,
+        "runtime_derived": true,
         "score": 19,
         "strict_pass": true
       },
@@ -323,7 +917,7 @@
       "start_sector": "0x0B90"
     },
     {
-      "confidence": "high",
+      "confidence": "medium",
       "end_sector": "0x0C0D",
       "evidence": {
         "caller_check": false,
@@ -332,6 +926,7 @@
         "jal_targets": 74,
         "prologues": 49,
         "runner_up": 4,
+        "runtime_derived": true,
         "score": 18,
         "strict_pass": true
       },
@@ -344,7 +939,7 @@
       "start_sector": "0x0C05"
     },
     {
-      "confidence": "high",
+      "confidence": "medium",
       "end_sector": "0x0D16",
       "evidence": {
         "caller_check": false,
@@ -353,6 +948,7 @@
         "jal_targets": 125,
         "prologues": 59,
         "runner_up": 5,
+        "runtime_derived": true,
         "score": 25,
         "strict_pass": true
       },
@@ -365,7 +961,7 @@
       "start_sector": "0x0D05"
     },
     {
-      "confidence": "high",
+      "confidence": "medium",
       "end_sector": "0x0DB9",
       "evidence": {
         "caller_check": false,
@@ -374,6 +970,7 @@
         "jal_targets": 68,
         "prologues": 40,
         "runner_up": 3,
+        "runtime_derived": true,
         "score": 11,
         "strict_pass": true
       },
@@ -407,7 +1004,7 @@
       "start_sector": "0x0ECE"
     },
     {
-      "confidence": "high",
+      "confidence": "medium",
       "end_sector": "0x0FA0",
       "evidence": {
         "caller_check": false,
@@ -416,6 +1013,7 @@
         "jal_targets": 127,
         "prologues": 57,
         "runner_up": 4,
+        "runtime_derived": true,
         "score": 23,
         "strict_pass": true
       },
@@ -428,7 +1026,7 @@
       "start_sector": "0x0F8E"
     },
     {
-      "confidence": "high",
+      "confidence": "medium",
       "end_sector": "0x1169",
       "evidence": {
         "caller_check": false,
@@ -437,6 +1035,7 @@
         "jal_targets": 121,
         "prologues": 64,
         "runner_up": 4,
+        "runtime_derived": true,
         "score": 25,
         "strict_pass": true
       },
@@ -449,7 +1048,7 @@
       "start_sector": "0x1156"
     },
     {
-      "confidence": "high",
+      "confidence": "medium",
       "end_sector": "0x12B0",
       "evidence": {
         "caller_check": false,
@@ -458,6 +1057,7 @@
         "jal_targets": 126,
         "prologues": 52,
         "runner_up": 3,
+        "runtime_derived": true,
         "score": 23,
         "strict_pass": true
       },
@@ -470,7 +1070,7 @@
       "start_sector": "0x129F"
     },
     {
-      "confidence": "high",
+      "confidence": "medium",
       "end_sector": "0x139B",
       "evidence": {
         "caller_check": false,
@@ -479,6 +1079,7 @@
         "jal_targets": 105,
         "prologues": 42,
         "runner_up": 3,
+        "runtime_derived": true,
         "score": 19,
         "strict_pass": true
       },
@@ -491,7 +1092,7 @@
       "start_sector": "0x138B"
     },
     {
-      "confidence": "high",
+      "confidence": "medium",
       "end_sector": "0x149A",
       "evidence": {
         "caller_check": false,
@@ -500,6 +1101,7 @@
         "jal_targets": 108,
         "prologues": 46,
         "runner_up": 3,
+        "runtime_derived": true,
         "score": 20,
         "strict_pass": true
       },
@@ -512,7 +1114,7 @@
       "start_sector": "0x148B"
     },
     {
-      "confidence": "high",
+      "confidence": "medium",
       "end_sector": "0x154A",
       "evidence": {
         "caller_check": false,
@@ -521,6 +1123,7 @@
         "jal_targets": 124,
         "prologues": 62,
         "runner_up": 4,
+        "runtime_derived": true,
         "score": 25,
         "strict_pass": true
       },
@@ -533,7 +1136,7 @@
       "start_sector": "0x1537"
     },
     {
-      "confidence": "high",
+      "confidence": "medium",
       "end_sector": "0x160D",
       "evidence": {
         "caller_check": false,
@@ -542,6 +1145,7 @@
         "jal_targets": 120,
         "prologues": 54,
         "runner_up": 4,
+        "runtime_derived": true,
         "score": 23,
         "strict_pass": true
       },
@@ -554,7 +1158,7 @@
       "start_sector": "0x15F8"
     },
     {
-      "confidence": "high",
+      "confidence": "medium",
       "end_sector": "0x16F8",
       "evidence": {
         "caller_check": false,
@@ -563,6 +1167,7 @@
         "jal_targets": 102,
         "prologues": 37,
         "runner_up": 3,
+        "runtime_derived": true,
         "score": 20,
         "strict_pass": true
       },
@@ -575,7 +1180,7 @@
       "start_sector": "0x16EA"
     },
     {
-      "confidence": "high",
+      "confidence": "medium",
       "end_sector": "0x17AF",
       "evidence": {
         "caller_check": false,
@@ -584,6 +1189,7 @@
         "jal_targets": 124,
         "prologues": 60,
         "runner_up": 4,
+        "runtime_derived": true,
         "score": 26,
         "strict_pass": true
       },
@@ -596,7 +1202,7 @@
       "start_sector": "0x179C"
     },
     {
-      "confidence": "high",
+      "confidence": "medium",
       "end_sector": "0x18A1",
       "evidence": {
         "caller_check": false,
@@ -605,6 +1211,7 @@
         "jal_targets": 113,
         "prologues": 56,
         "runner_up": 4,
+        "runtime_derived": true,
         "score": 26,
         "strict_pass": true
       },
@@ -617,7 +1224,7 @@
       "start_sector": "0x1890"
     },
     {
-      "confidence": "high",
+      "confidence": "medium",
       "end_sector": "0x196E",
       "evidence": {
         "caller_check": false,
@@ -626,6 +1233,7 @@
         "jal_targets": 111,
         "prologues": 51,
         "runner_up": 3,
+        "runtime_derived": true,
         "score": 25,
         "strict_pass": true
       },
@@ -638,7 +1246,7 @@
       "start_sector": "0x195D"
     },
     {
-      "confidence": "high",
+      "confidence": "medium",
       "end_sector": "0x1A1D",
       "evidence": {
         "caller_check": false,
@@ -647,6 +1255,7 @@
         "jal_targets": 62,
         "prologues": 29,
         "runner_up": 2,
+        "runtime_derived": true,
         "score": 8,
         "strict_pass": true
       },
@@ -659,7 +1268,7 @@
       "start_sector": "0x1A17"
     },
     {
-      "confidence": "high",
+      "confidence": "medium",
       "end_sector": "0x1AE0",
       "evidence": {
         "caller_check": false,
@@ -668,6 +1277,7 @@
         "jal_targets": 110,
         "prologues": 47,
         "runner_up": 3,
+        "runtime_derived": true,
         "score": 20,
         "strict_pass": true
       },
@@ -680,7 +1290,7 @@
       "start_sector": "0x1AD0"
     },
     {
-      "confidence": "high",
+      "confidence": "medium",
       "end_sector": "0x1BD9",
       "evidence": {
         "caller_check": false,
@@ -689,6 +1299,7 @@
         "jal_targets": 113,
         "prologues": 50,
         "runner_up": 3,
+        "runtime_derived": true,
         "score": 20,
         "strict_pass": true
       },
@@ -761,7 +1372,7 @@
       "start_sector": "0x1DA9"
     },
     {
-      "confidence": "high",
+      "confidence": "medium",
       "end_sector": "0x1E61",
       "evidence": {
         "caller_check": false,
@@ -770,6 +1381,7 @@
         "jal_targets": 107,
         "prologues": 40,
         "runner_up": 3,
+        "runtime_derived": true,
         "score": 19,
         "strict_pass": true
       },
@@ -782,7 +1394,7 @@
       "start_sector": "0x1E52"
     },
     {
-      "confidence": "high",
+      "confidence": "medium",
       "end_sector": "0x1F3F",
       "evidence": {
         "caller_check": false,
@@ -791,6 +1403,7 @@
         "jal_targets": 118,
         "prologues": 57,
         "runner_up": 4,
+        "runtime_derived": true,
         "score": 23,
         "strict_pass": true
       },
@@ -803,7 +1416,7 @@
       "start_sector": "0x1F2E"
     },
     {
-      "confidence": "high",
+      "confidence": "medium",
       "end_sector": "0x2011",
       "evidence": {
         "caller_check": false,
@@ -812,6 +1425,7 @@
         "jal_targets": 124,
         "prologues": 62,
         "runner_up": 4,
+        "runtime_derived": true,
         "score": 27,
         "strict_pass": true
       },
@@ -845,7 +1459,7 @@
       "start_sector": "0x2164"
     },
     {
-      "confidence": "high",
+      "confidence": "medium",
       "end_sector": "0x229A",
       "evidence": {
         "caller_check": false,
@@ -854,6 +1468,7 @@
         "jal_targets": 122,
         "prologues": 63,
         "runner_up": 4,
+        "runtime_derived": true,
         "score": 26,
         "strict_pass": true
       },
@@ -866,7 +1481,7 @@
       "start_sector": "0x2287"
     },
     {
-      "confidence": "high",
+      "confidence": "medium",
       "end_sector": "0x238A",
       "evidence": {
         "caller_check": false,
@@ -875,6 +1490,7 @@
         "jal_targets": 118,
         "prologues": 48,
         "runner_up": 3,
+        "runtime_derived": true,
         "score": 20,
         "strict_pass": true
       },
@@ -887,7 +1503,7 @@
       "start_sector": "0x2379"
     },
     {
-      "confidence": "high",
+      "confidence": "medium",
       "end_sector": "0x24C9",
       "evidence": {
         "caller_check": false,
@@ -896,6 +1512,7 @@
         "jal_targets": 124,
         "prologues": 63,
         "runner_up": 4,
+        "runtime_derived": true,
         "score": 24,
         "strict_pass": true
       },
@@ -908,7 +1525,7 @@
       "start_sector": "0x24B7"
     },
     {
-      "confidence": "high",
+      "confidence": "medium",
       "end_sector": "0x2647",
       "evidence": {
         "caller_check": false,
@@ -917,6 +1534,7 @@
         "jal_targets": 123,
         "prologues": 57,
         "runner_up": 4,
+        "runtime_derived": true,
         "score": 23,
         "strict_pass": true
       },
@@ -929,7 +1547,7 @@
       "start_sector": "0x2635"
     },
     {
-      "confidence": "high",
+      "confidence": "medium",
       "end_sector": "0x27A1",
       "evidence": {
         "caller_check": false,
@@ -938,6 +1556,7 @@
         "jal_targets": 107,
         "prologues": 46,
         "runner_up": 3,
+        "runtime_derived": true,
         "score": 19,
         "strict_pass": true
       },
@@ -950,7 +1569,7 @@
       "start_sector": "0x278F"
     },
     {
-      "confidence": "high",
+      "confidence": "medium",
       "end_sector": "0x290B",
       "evidence": {
         "caller_check": false,
@@ -959,6 +1578,7 @@
         "jal_targets": 117,
         "prologues": 54,
         "runner_up": 3,
+        "runtime_derived": true,
         "score": 22,
         "strict_pass": true
       },
@@ -971,7 +1591,7 @@
       "start_sector": "0x28F7"
     },
     {
-      "confidence": "high",
+      "confidence": "medium",
       "end_sector": "0x2A47",
       "evidence": {
         "caller_check": false,
@@ -980,6 +1600,7 @@
         "jal_targets": 124,
         "prologues": 68,
         "runner_up": 5,
+        "runtime_derived": true,
         "score": 24,
         "strict_pass": true
       },
@@ -992,7 +1613,7 @@
       "start_sector": "0x2A32"
     },
     {
-      "confidence": "high",
+      "confidence": "medium",
       "end_sector": "0x2B7E",
       "evidence": {
         "caller_check": false,
@@ -1001,6 +1622,7 @@
         "jal_targets": 101,
         "prologues": 32,
         "runner_up": 2,
+        "runtime_derived": true,
         "score": 19,
         "strict_pass": true
       },
@@ -1013,7 +1635,7 @@
       "start_sector": "0x2B70"
     },
     {
-      "confidence": "high",
+      "confidence": "medium",
       "end_sector": "0x2C1D",
       "evidence": {
         "caller_check": false,
@@ -1022,6 +1644,7 @@
         "jal_targets": 102,
         "prologues": 34,
         "runner_up": 2,
+        "runtime_derived": true,
         "score": 19,
         "strict_pass": true
       },
@@ -1235,8 +1858,8 @@
       "confidence": "high",
       "end_sector": "0x3250",
       "evidence": {
-        "caller_check": false,
-        "capture_check": false,
+        "caller_check": true,
+        "capture_check": true,
         "jal_inside": 497,
         "jal_targets": 652,
         "prologues": 434,
@@ -1247,7 +1870,7 @@
       "file_offset": "0x18E2000",
       "index": 101,
       "load_addr": "0x8004ADA0",
-      "method": "jal-fit",
+      "method": "jal-fit+capture",
       "sha256": "7ed94d5f5da712014c99a0be5e5e416cadd2a72b5579a0ad7141c61b95bb7509",
       "size": "0x46000",
       "start_sector": "0x31C4"
@@ -1256,7 +1879,7 @@
       "confidence": "high",
       "end_sector": "0x3356",
       "evidence": {
-        "caller_check": false,
+        "caller_check": true,
         "capture_check": false,
         "jal_inside": 463,
         "jal_targets": 602,
@@ -1268,7 +1891,7 @@
       "file_offset": "0x1969800",
       "index": 102,
       "load_addr": "0x8004ADA0",
-      "method": "jal-fit",
+      "method": "jal-fit+caller",
       "sha256": "4cc0425c29f4e4a4a642f1a0ca966de133f67f649c9b10fb632e38f1c050682b",
       "size": "0x41800",
       "start_sector": "0x32D3"

@@ -9,7 +9,9 @@ This tool only implements the ``scan`` half of the authoring pipeline that the
     sector_fin}``, 2048-byte sectors),
   * inventory every non-empty member (file offset, size, sha256),
   * optionally recover each member's RAM load address with the framework's
-    own ``jal``/prologue fit (``extract_generic``).
+    own ``jal``/prologue fit (``extract_generic``), and
+  * optionally cross-check the recovered addresses against runtime overlay
+    captures (``overlay_captures.json`` v3) and against the boot EXE.
 
 The ``author`` and ``check`` subcommands of the plan (T-06) are deliberately
 *not* implemented here: the RE gate has to be closed by a human first.
@@ -20,6 +22,8 @@ the game leaves this tool.
 Usage:
   python3 tools/author_aot_profile.py scan --disc <cue> [--json <out>]
                                             [--jal-fit] [--table <slots.json>]
+                                            [--capture <overlay_captures.json>]...
+                                            [--exe <SCUS_941.82>]
   python3 tools/author_aot_profile.py selftest
 
 Exit codes: 0 = ok, 1 = validation failure, 2 = usage error.
@@ -102,6 +106,18 @@ def load_framework():
     _FRAMEWORK.update(loaded=True, extract_generic=extract_generic,
                       extract_overlays=extract_overlays)
     return _FRAMEWORK
+
+
+def framework_disassembler():
+    """Return the framework's MIPS ``dis`` helper, or None when unavailable."""
+    fw = load_framework()
+    if not fw["loaded"]:
+        return None
+    try:
+        import disasm_helper  # type: ignore
+        return disasm_helper.dis
+    except Exception:
+        return None
 
 
 # ---------------------------------------------------------------------------
@@ -272,6 +288,176 @@ def classify_slot(fit):
 
 
 # ---------------------------------------------------------------------------
+# boot EXE evidence (method 2 of the RE package)
+# ---------------------------------------------------------------------------
+
+#: Byte signature of the member-size routine: ``lhu $v1,0($a1)`` /
+#: ``lhu $v0,2($a1)`` / ``subu`` / ``jr $ra`` with the ``sll $v0,$v0,11``
+#: delay slot, i.e. ``(fin - ini) << 11`` = sectors * 2048.
+MEMBER_SIZE_SIGNATURE = struct.pack("<6I", 0x94A30000, 0x94A20002, 0x00000000,
+                                    0x00431023, 0x03E00008, 0x000212C0)
+
+#: Byte signature of the member loader: ``lhu $a1,0($v1)`` / ``lhu $v0,2($v1)``.
+MEMBER_LOAD_SIGNATURE = struct.pack("<2I", 0x94650000, 0x94620002)
+
+#: Byte signature of the entry point that sizes and clears the loader's own
+#: table: ``lui $v0,0x8004`` / ``addiu $v0,$v0,0x9CB8`` / ``lui $v1,0x8005`` /
+#: ``addiu $v1,$v1,0xADA0``.
+ENTRY_WINDOW_SIGNATURE = struct.pack("<4I", 0x3C028004, 0x24429CB8, 0x3C038005,
+                                     0x2463ADA0)
+
+#: Byte signature of the FDAT load site that reads the destination pointer out
+#: of the EXE data section: ``lui $a2,0x8001`` / ``lw $a2,0x12C8($a2)``.
+FDAT_DEST_SIGNATURE = struct.pack("<2I", 0x3C068001, 0x8CC612C8)
+
+
+def read_psx_exe(path):
+    """Parse the PS-X EXE header of the boot executable."""
+    with open(path, "rb") as handle:
+        data = handle.read()
+    if data[:8] != b"PS-X EXE":
+        raise ToolError("%s is not a PS-X EXE" % path)
+    # The retail header of this title stores the load address at +0x18 and the
+    # text size at +0x1C; the entry point is at +0x10.
+    entry = struct.unpack_from("<I", data, 0x10)[0]
+    load = struct.unpack_from("<I", data, 0x18)[0]
+    text_size = struct.unpack_from("<I", data, 0x1C)[0]
+    text_off = 0x800
+    return {
+        "path": path,
+        "size": len(data),
+        "sha256": hashlib.sha256(data).hexdigest(),
+        "entry": entry,
+        "load": load,
+        "text_size": text_size,
+        "text_off": text_off,
+        "data": data,
+    }
+
+
+def exe_evidence(exe, bases):
+    """Collect the caller-side evidence for a set of candidate load bases.
+
+    * where the boot EXE stores each candidate base as a literal,
+    * where the member-size / member-load routines live (file offset + PC),
+    * the literal that the entry point uses to size its own table.
+    """
+    data = exe["data"]
+    text_off, load, text_size = exe["text_off"], exe["load"], exe["text_size"]
+    text = data[text_off:text_off + text_size]
+
+    literals = {}
+    for base in bases:
+        pattern = struct.pack("<I", base)
+        found = []
+        start = 0
+        while True:
+            offset = data.find(pattern, start)
+            if offset < 0:
+                break
+            found.append({
+                "file_offset": "0x%X" % offset,
+                "runtime": "0x%08X" % (load + (offset - text_off)),
+            })
+            start = offset + 1
+        literals["0x%08X" % base] = found
+
+    signatures = {
+        "member_size_routine": MEMBER_SIZE_SIGNATURE,
+        "member_load_routine": MEMBER_LOAD_SIGNATURE,
+        "entry_window_table": ENTRY_WINDOW_SIGNATURE,
+        "fdat_destination_load": FDAT_DEST_SIGNATURE,
+    }
+    hits = {}
+    for name, signature in signatures.items():
+        entries = []
+        start = 0
+        while True:
+            offset = text.find(signature, start)
+            if offset < 0:
+                break
+            entries.append({
+                "file_offset": "0x%X" % (text_off + offset),
+                "pc": "0x%08X" % (load + offset),
+            })
+            start = offset + 1
+        hits[name] = entries
+
+    dis = framework_disassembler()
+    for name, entries in hits.items():
+        for entry in entries:
+            pc = int(entry["pc"], 16)
+            window = []
+            for i in range(-3, 7):
+                off = (pc - load) + i * 4
+                if 0 <= off < text_size - 4:
+                    word = struct.unpack_from("<I", text, off)[0]
+                    if dis is not None:
+                        window.append("0x%08X: %08X  %s" % (load + off, word,
+                                                           dis(load + off, word)))
+                    else:
+                        window.append("0x%08X: %08X" % (load + off, word))
+            entry["instructions"] = window
+    return {"literals": literals, "code": hits}
+
+
+# ---------------------------------------------------------------------------
+# runtime capture cross-check (method 3 of the RE package)
+# ---------------------------------------------------------------------------
+
+def capture_evidence(container, members, captures):
+    """Match runtime overlay captures against the container bytes.
+
+    Every capture window is searched verbatim in the container.  When the hit
+    falls inside a member, the implied load base of that member is derived from
+    the RAM address of the window; when it falls in a gap, the constant delta
+    between RAM and container offsets is reported instead.
+    """
+    result = []
+    for path in captures:
+        if not os.path.exists(path):
+            raise ToolError("capture file not found: %s" % path)
+        with open(path, "r", encoding="utf-8") as handle:
+            windows = json.load(handle)
+        for window in windows:
+            load_addr = int(window["load_addr"], 16)
+            payload = base64.b64decode(window["bytes_b64"])
+            offset = container.find(payload)
+            if offset < 0:
+                result.append({
+                    "capture": path,
+                    "load_addr": "0x%08X" % load_addr,
+                    "size": len(payload),
+                    "match": False,
+                })
+                continue
+            sector = offset // SECTOR
+            hit = None
+            for index, (ini, fin) in enumerate(members):
+                if ini <= sector < fin:
+                    hit = (index, offset - ini * SECTOR)
+                    break
+            record = {
+                "capture": path,
+                "load_addr": "0x%08X" % load_addr,
+                "size": len(payload),
+                "match": True,
+                "container_offset": "0x%X" % offset,
+                "byte_exact": True,
+            }
+            if hit is not None:
+                index, inner = hit
+                record["slot"] = index
+                record["slot_offset"] = "0x%X" % inner
+                record["implied_base"] = "0x%08X" % (load_addr - inner)
+            else:
+                record["slot"] = None
+                record["delta"] = "0x%08X" % (load_addr - offset)
+            result.append(record)
+    return result
+
+
+# ---------------------------------------------------------------------------
 # scan
 # ---------------------------------------------------------------------------
 
@@ -327,12 +513,54 @@ def cmd_scan(args):
                 })
         slots.append(entry)
 
-    # Grade the confidence of every recovered address.
+    exe_info = None
+    if args.exe:
+        exe = read_psx_exe(args.exe)
+        exe_info = {
+            "path": os.path.basename(exe["path"]),
+            "sha256": exe["sha256"],
+            "entry": "0x%08X" % exe["entry"],
+            "load": "0x%08X" % exe["load"],
+            "text_size": "0x%X" % exe["text_size"],
+            "caller": exe_evidence(exe, sorted(bases) if bases else []),
+        }
+
+    captures = None
+    if args.capture:
+        captures = capture_evidence(container, members, args.capture)
+
+    # Corroborate the recovered addresses with the caller evidence and with
+    # the runtime captures, then grade the confidence of every member.
+    literal_bases = set()
+    if exe_info:
+        for key, found in exe_info["caller"]["literals"].items():
+            if found:
+                literal_bases.add(int(key, 16))
+    captured_bases = {}
+    if captures:
+        for record in captures:
+            if record.get("slot") is not None and "implied_base" in record:
+                captured_bases.setdefault(record["slot"], set()).add(
+                    int(record["implied_base"], 16))
     for entry in slots:
         if "load_addr" not in entry:
             continue
-        entry["evidence"]["caller_check"] = False
-        entry["evidence"]["capture_check"] = False
+        base = int(entry["load_addr"], 16)
+        evidence = entry["evidence"]
+        evidence["caller_check"] = base in literal_bases
+        evidence["capture_check"] = base in captured_bases.get(entry["index"], ())
+        if evidence["capture_check"]:
+            entry["confidence"] = "high"
+            entry["method"] = "jal-fit+capture"
+        elif evidence["caller_check"]:
+            entry["confidence"] = "high"
+            entry["method"] = "jal-fit+caller"
+        elif entry["confidence"] == "high":
+            # Strict jal-fit, but the address is not a literal of the boot EXE:
+            # it is a runtime-derived window. Keep it, but flag it.
+            entry["confidence"] = "medium"
+            entry["method"] = "jal-fit"
+            evidence["runtime_derived"] = True
 
     table = {
         "schema": "armored-core fdat slots v1",
@@ -345,6 +573,11 @@ def cmd_scan(args):
         "slots": slots,
         "unmapped": unmapped,
     }
+    if exe_info:
+        table["exe"] = exe_info
+    if captures:
+        table["captures"] = captures
+
     if args.json:
         os.makedirs(os.path.dirname(os.path.abspath(args.json)), exist_ok=True)
         raw = {
@@ -495,6 +728,10 @@ def build_parser():
     scan.add_argument("--table", default=None,
                       help="write the RE slot table here "
                            "(aot/re/true-analogs.slots.json)")
+    scan.add_argument("--capture", action="append", default=[],
+                      help="runtime overlay capture (v3) to cross-check against")
+    scan.add_argument("--exe", default=None,
+                      help="boot EXE to mine the loader evidence from")
     scan.set_defaults(func=cmd_scan)
 
     selftest = sub.add_parser("selftest",
