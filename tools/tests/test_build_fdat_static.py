@@ -15,6 +15,7 @@ import json
 import os
 import struct
 import sys
+import tempfile
 import unittest
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -226,6 +227,53 @@ class SlotTableTest(unittest.TestCase):
             "sha256": hashlib.sha256(payload).hexdigest(),
         }]
         self.assertEqual([], bfs.build_captures(payload, table))
+
+
+class RuntimeCaptureTest(unittest.TestCase):
+    """[FR-010] runtime overlay pages join the FDAT set as extra variants."""
+
+    @staticmethod
+    def record(load_addr, payload, guard=0):
+        return {
+            "schema": "psxrecomp overlay capture v3",
+            "load_addr": "0x%08X" % load_addr,
+            "size": len(payload),
+            "guard_bytes": guard,
+            "bytes_b64": base64.b64encode(payload).decode("ascii"),
+            "dispatch_entry_pcs": [],
+            "seeds": [],
+        }
+
+    def test_exe_and_kernel_pages_are_not_overlay_candidates(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = os.path.join(tmp, "captures.json")
+            with open(path, "w", encoding="utf-8") as handle:
+                json.dump([
+                    self.record(0x80011000, b"\x00" * 16),
+                    self.record(0x80020000, b"\x00" * 16),
+                    self.record(0x80064000, b"\x01" * 16),
+                ], handle)
+            captures = bfs.load_runtime_captures(path)
+        self.assertEqual(["0x80064000"],
+                         [capture["load_addr"] for capture in captures])
+
+    def test_exact_duplicate_is_dropped(self):
+        payload = b"\x11" * 16
+        fdat = [self.record(0x80064000, payload)]
+        runtime = [self.record(0x80064000, payload)]
+        self.assertEqual([], bfs.merge_runtime_captures(fdat, runtime))
+
+    def test_byte_identical_subrange_is_dropped(self):
+        fdat = [self.record(0x8004ADA0, b"\x22" * 64)]
+        runtime = [self.record(0x8004ADB0, b"\x22" * 16)]
+        self.assertEqual([], bfs.merge_runtime_captures(fdat, runtime))
+
+    def test_same_range_different_bytes_is_a_variant(self):
+        fdat = [self.record(0x80064000, b"\x33" * 16)]
+        runtime = [self.record(0x80064000, b"\x44" * 16)]
+        added = bfs.merge_runtime_captures(fdat, runtime)
+        self.assertEqual(1, len(added))
+        self.assertEqual("0x80064000", added[0]["load_addr"])
 
 
 class VariantCountTest(unittest.TestCase):

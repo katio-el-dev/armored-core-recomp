@@ -137,12 +137,18 @@ RESULT_AOT_STATIC="off"
 export RESULT_AOT_STATIC
 if [ "$SKIP_BUILD" -eq 0 ]; then
     echo "==> Building AOT static overlays (FDAT)"
+    AOT_RUNTIME_ARGS=()
+    if [ -f "$BUILD_DIR/overlay_captures.json" ]; then
+        AOT_RUNTIME_ARGS+=(--runtime-captures "$BUILD_DIR/overlay_captures.json")
+        echo "==> Adding the runtime overlay captures from the previous session"
+    fi
     set +e
     python3 "$ROOT/tools/build_fdat_static.py" build \
         --disc "$DISC" \
         --game-toml "$CONFIG" \
         --out-dir "$GEN_DIR" \
         --cache-dir "$ROOT/.cache/aot-static" \
+        "${AOT_RUNTIME_ARGS[@]}" \
         --jobs "$JOBS"
     AOT_RC=$?
     set -e

@@ -54,6 +54,14 @@ SECTOR = 2048
 CONTAINER = "GG/COM/FDAT.T"
 GAME_ID = "SCUS-94182"
 
+#: Runtime captures at or above this address are overlay images.
+#:
+#: The runtime capture store also records pages of the main EXE and the
+#: kernel; those are already covered by the recompiler and must not become
+#: overlay shards.  ``overlay_region_floor`` in the runtime is 0x3A000, so
+#: the physical address is the separator.
+RUNTIME_CAPTURE_FLOOR = 0x8003A000
+
 #: Exit codes.
 EXIT_OK = 0
 EXIT_FAILED = 1
@@ -342,6 +350,80 @@ def build_captures(container: bytes, table: dict) -> list:
     return captures
 
 
+def load_runtime_captures(path: str) -> list:
+    """Read a runtime capture store (schema v3) and keep the overlay pages.
+
+    The store mixes main-EXE, kernel and overlay pages.  Only the overlay
+    pages (``load_addr >= RUNTIME_CAPTURE_FLOOR``) are candidates: the others
+    are already native through the game's generated C.
+    """
+    try:
+        with open(path, "r", encoding="utf-8") as handle:
+            data = json.load(handle)
+    except (OSError, ValueError) as exc:
+        raise BuildError("cannot read the runtime captures %s: %s"
+                         % (path, exc))
+    if not isinstance(data, list):
+        raise BuildError("the runtime capture store is not a list")
+    captures = []
+    for record in data:
+        if not isinstance(record, dict):
+            continue
+        if record.get("schema") != "psxrecomp overlay capture v3":
+            continue
+        try:
+            load_addr = as_int(record["load_addr"])
+            size = as_int(record["size"])
+        except (KeyError, TypeError, ValueError):
+            continue
+        if load_addr < RUNTIME_CAPTURE_FLOOR or size <= 0:
+            continue
+        if not record.get("bytes_b64"):
+            continue
+        capture = dict(record)
+        capture["load_addr"] = "0x%08X" % load_addr
+        capture["size"] = size
+        captures.append(capture)
+    return captures
+
+
+def _contains_same_bytes(outer: dict, inner: dict) -> bool:
+    """True when ``inner`` is a byte-identical sub-range of ``outer``."""
+    outer_addr = as_int(outer["load_addr"])
+    inner_addr = as_int(inner["load_addr"])
+    inner_size = as_int(inner["size"])
+    if inner_addr < outer_addr:
+        return False
+    if inner_addr + inner_size > outer_addr + as_int(outer["size"]):
+        return False
+    offset = inner_addr - outer_addr
+    outer_bytes = base64.b64decode(outer["bytes_b64"])
+    inner_bytes = base64.b64decode(inner["bytes_b64"])
+    return outer_bytes[offset:offset + inner_size] == inner_bytes
+
+
+def merge_runtime_captures(fdat: list, runtime: list) -> list:
+    """The runtime images the FDAT set does not already cover.
+
+    An exact duplicate and a byte-identical sub-range are dropped.  A runtime
+    image with the same ``(address, size)`` but different bytes is a new
+    variant of a loaded member: the static compiler keys images by
+    ``(address, crc32)``, so it becomes another variant of that band.
+    """
+    seen = {(capture["load_addr"], capture["size"], capture["bytes_b64"])
+            for capture in fdat}
+    added = []
+    for capture in runtime:
+        key = (capture["load_addr"], capture["size"], capture["bytes_b64"])
+        if key in seen:
+            continue
+        if any(_contains_same_bytes(outer, capture) for outer in fdat):
+            continue
+        seen.add(key)
+        added.append(capture)
+    return added
+
+
 # ---------------------------------------------------------------------------
 # static output inspection
 # ---------------------------------------------------------------------------
@@ -481,11 +563,24 @@ def cmd_build(args) -> int:
     print("AOT_PROFILE_MATCH=yes")
 
     container = read_container(disc)
-    captures = build_captures(container, table)
+    fdat_captures = build_captures(container, table)
+    runtime_path = (os.path.abspath(args.runtime_captures)
+                    if args.runtime_captures else None)
+    runtime_records = []
+    runtime_added = []
+    if runtime_path:
+        runtime_records = load_runtime_captures(runtime_path)
+        runtime_added = merge_runtime_captures(fdat_captures, runtime_records)
+    captures = fdat_captures + runtime_added
+    fdat_mapped = len(fdat_captures)
     mapped = len(captures)
     unmapped = len(table.get("unmapped", []))
     payload = sum(capture["size"] for capture in captures)
-    print("members         : %d mapped, %d unmapped" % (mapped, unmapped))
+    print("members         : %d mapped, %d unmapped" % (fdat_mapped, unmapped))
+    if runtime_path:
+        print("runtime captures: %d record(s), %d added"
+              % (len(runtime_records), len(runtime_added)))
+    print("images          : %d" % mapped)
     print("payload         : %d bytes" % payload)
 
     cache_dir = os.path.abspath(args.cache_dir)
@@ -513,8 +608,18 @@ def cmd_build(args) -> int:
         "slot_table": {
             "path": os.path.relpath(table_path, repo_root()),
             "sha256": file_digest(table_path),
-            "mapped": mapped,
+            "mapped": fdat_mapped,
             "unmapped": unmapped,
+        },
+        "runtime_captures": {
+            "path": (os.path.relpath(runtime_path, repo_root())
+                     if runtime_path else None),
+            "sha256": file_digest(runtime_path) if runtime_path else None,
+            "records": len(runtime_records),
+            "added": len(runtime_added),
+            "images": [{"load_addr": capture["load_addr"],
+                        "size": capture["size"]}
+                       for capture in runtime_added],
         },
         "captures": {
             "path": os.path.relpath(captures_path, repo_root()),
@@ -562,9 +667,9 @@ def cmd_build(args) -> int:
     with open(dispatcher, "r", encoding="utf-8", errors="replace") as handle:
         variants = count_variants(handle.read())
     print("variants        : %d" % variants)
-    if variants != mapped:
-        raise BuildError("the dispatcher declares %d variant(s), expected %d"
-                         % (variants, mapped))
+    if variants < mapped:
+        raise BuildError("the dispatcher declares %d variant(s), expected at "
+                         "least %d" % (variants, mapped))
 
     outputs = []
     total = 0
@@ -676,6 +781,12 @@ def build_parser() -> argparse.ArgumentParser:
     build.add_argument("--cache-dir", default=default_path(".cache", "aot-static"),
                        help="scratch dir for the captures and the receipt "
                             "(default: .cache/aot-static)")
+    build.add_argument("--runtime-captures", default=None,
+                       help="optional runtime capture store (schema v3) whose "
+                            "overlay pages are added as extra variants; the "
+                            "KBM/TA bootstrap passes the build's "
+                            "overlay_captures.json so the save menu, garage "
+                            "and other runtime-loaded images are covered")
     build.add_argument("--recompiler", default=default_path(
         "psxrecomp", "recompiler", "build", "psxrecomp-game"),
         help="the psxrecomp-game binary")
