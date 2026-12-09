@@ -26,6 +26,7 @@ SCPH*.BIN
 /.disc-path
 /.disc-path-trueanalogs
 /.disc-path-ac6-controls
+/.disc-path-kbm-controls
 
 # Analysis / captures (never commit disc content)
 /analysis/

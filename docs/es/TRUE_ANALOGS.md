@@ -19,8 +19,9 @@ volcado legalmente y conserve el original intacto.
 - Los botones de cara quedan liberados del control de cámara.
 - Es un parche de disco/EXE, no una opción del runtime: el EXE parcheado se
   recompila.
-- Requiere un mando compatible con DualShock. El teclado no puede aportar ejes
-  analógicos para este parche.
+- El perfil stock requiere un mando compatible con DualShock. El perfil
+  opcional `kbm-controls` aporta direcciones de stick por teclado y apuntado
+  con mouse; véase [KBM_CONTROLS.md](KBM_CONTROLS.md).
 
 ## Limitaciones conocidas
 

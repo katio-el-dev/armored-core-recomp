@@ -76,6 +76,23 @@ the mode). Edit `build/keybinds.ini` and restart to rebind.
 Gamepads are supported by the framework but were not verified in this cut;
 treat keyboard as the tested path.
 
+### Keyboard and mouse profile
+
+The optional `kbm-controls` profile uses its own layout in
+`build-kbm-controls/keybinds.ini`: arrows drive the D-pad and menus, WASD
+drives the left stick, the mouse drives the right stick, LMB fires, RMB uses
+the blade, LShift boosts, R changes weapon and Space double-boosts and holds
+while held. The first LMB captures the pointer in relative mode; Escape
+releases. See [KBM_CONTROLS.md](KBM_CONTROLS.md).
+
+Mouse sensitivity is set before launching the profile:
+
+```sh
+PSX_KBM_MOUSE_SENS=0.02 PSX_KBM_MOUSE_TAU_MS=120 ./run-kbm-controls.sh
+```
+
+Defaults are `0.01` stick units per mouse count and a `120 ms` decay.
+
 ## Saves
 
 Memory cards and options live in `build/saves/` by default

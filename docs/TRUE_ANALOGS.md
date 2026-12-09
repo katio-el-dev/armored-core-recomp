@@ -18,8 +18,9 @@ legally dumped Track 01, and keep the original intact.
 - Left stick: movement and strafe. Right stick: camera and aiming.
 - Face buttons are freed from camera control.
 - It is a disc/EXE patch, not a runtime option: the patched EXE is recompiled.
-- Requires a DualShock-compatible gamepad. A keyboard cannot provide analog
-  axes for this patch.
+- The stock profile requires a DualShock-compatible gamepad. The optional
+  `kbm-controls` profile provides keyboard stick directions and mouse look;
+  see [KBM_CONTROLS.md](KBM_CONTROLS.md).
 
 ## Known limitations
 

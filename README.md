@@ -101,6 +101,20 @@ A third profile adds AC6-style triggers on top of True Analogs:
 It reuses `generated-trueanalogs/` and builds `build-ac6-controls/`. See
 [docs/AC6_CONTROLS.md](docs/AC6_CONTROLS.md).
 
+A fourth profile adds keyboard and mouse support on top of True Analogs and the
+AC6 trigger plugin:
+
+```sh
+./bootstrap-kbm-controls.sh --disc "/path/to/Armored Core (USA) [TrueAnalogs].cue"
+./run-kbm-controls.sh
+```
+
+It reuses `generated-trueanalogs/` and builds `build-kbm-controls/`. WASD moves,
+the mouse aims, LMB fires, RMB uses the blade, LShift boosts, R changes weapon
+and Space double-boosts and holds while held. The pointer stays inside the game
+window while it has focus; click once to capture it for mouse look. No gamepad
+is required. See [docs/KBM_CONTROLS.md](docs/KBM_CONTROLS.md).
+
 ## Documentation
 
 - [Getting started](docs/GETTING_STARTED.md)
@@ -112,6 +126,7 @@ It reuses `generated-trueanalogs/` and builds `build-ac6-controls/`. See
 - [Framework documentation index](docs/FRAMEWORK_DOCS.md)
 - [True Analogs (optional)](docs/TRUE_ANALOGS.md)
 - [AC6-style controls (optional)](docs/AC6_CONTROLS.md)
+- [Keyboard and mouse (optional)](docs/KBM_CONTROLS.md)
 - [Release notes v0.3.0](docs/RELEASE_NOTES_v0.3.0.md)
 
 Spanish translations: [docs/es/](docs/es/).

@@ -103,6 +103,21 @@ Un tercer perfil añade gatillos estilo AC6 sobre True Analogs:
 Reutiliza `generated-trueanalogs/` y compila en `build-ac6-controls/`. Véase
 [docs/es/AC6_CONTROLS.md](docs/es/AC6_CONTROLS.md).
 
+Un cuarto perfil añade teclado y mouse sobre True Analogs y el plugin de
+gatillos AC6:
+
+```sh
+./bootstrap-kbm-controls.sh --disc "/ruta/Armored Core (USA) [TrueAnalogs].cue"
+./run-kbm-controls.sh
+```
+
+Reutiliza `generated-trueanalogs/` y compila en `build-kbm-controls/`. WASD
+mueve, el mouse apunta, LMB dispara, RMB usa el blade, LShift hace boost, R
+cambia de arma y Espacio hace doble boost y mantiene mientras se sostiene. El
+puntero permanece dentro de la ventana del juego mientras tenga foco; haga un
+clic para capturarlo para la mirada. No hace falta mando. Véase
+[docs/es/KBM_CONTROLS.md](docs/es/KBM_CONTROLS.md).
+
 ## Documentación
 
 Documentación detallada en español:
@@ -116,6 +131,7 @@ Documentación detallada en español:
 - [Documentación del framework](docs/es/FRAMEWORK_DOCS.md)
 - [True Analogs (opcional)](docs/es/TRUE_ANALOGS.md)
 - [Controles estilo AC6 (opcional)](docs/es/AC6_CONTROLS.md)
+- [Teclado y mouse (opcional)](docs/es/KBM_CONTROLS.md)
 - [Notas de la versión v0.3.0](docs/es/RELEASE_NOTES_v0.3.0.md)
 
 Versiones originales en inglés: [docs/](docs/).
