@@ -80,6 +80,7 @@ static int s_mouse_enabled;
 static int s_mouse_captured;
 static int s_mouse_left_prev;
 static int s_mouse_capture_click;
+static uint64_t s_mouse_capture_click_ns;
 static int s_mouse_have_time;
 static int s_mouse_invert_y;
 static double s_mouse_mx, s_mouse_my;
@@ -135,9 +136,12 @@ static void mouse_release_capture(void)
         SDL_SetRelativeMouseMode(SDL_FALSE);
 #endif
         host_osd_push("Mouse liberado", 1200);
+        fprintf(stdout, "psxrecomp: KBM mouse: capture released\n");
+        fflush(stdout);
     }
     s_mouse_captured = 0;
     s_mouse_capture_click = 0;
+    s_mouse_capture_click_ns = 0;
     mouse_clear_state();
 }
 
@@ -151,7 +155,11 @@ static void kbm_mouse_update(int combat)
 
     win = SDL_GetKeyboardFocus();
     if (!win) {
-        if (s_mouse_captured) mouse_release_capture();
+        if (s_mouse_captured) {
+            fprintf(stdout, "psxrecomp: KBM mouse: capture released (focus lost)\n");
+            fflush(stdout);
+            mouse_release_capture();
+        }
         s_mouse_win = NULL;
         s_mouse_left_prev = 0;
         mouse_clear_state();
@@ -172,12 +180,21 @@ static void kbm_mouse_update(int combat)
 #endif
             s_mouse_captured = 1;
             s_mouse_capture_click = combat ? 1 : 0;
+            s_mouse_capture_click_ns = mouse_now_ns();
             s_mouse_have_time = 0;
             host_osd_push("Mouse capturado", 1200);
+            fprintf(stdout, "psxrecomp: KBM mouse: capture acquired\n");
+            fflush(stdout);
+        } else {
+            fprintf(stderr, "psxrecomp: KBM mouse: relative mode failed: %s\n",
+                    SDL_GetError());
         }
     }
     s_mouse_left_prev = left;
     if (!left) s_mouse_capture_click = 0;
+    if (s_mouse_capture_click && left &&
+        mouse_now_ns() - s_mouse_capture_click_ns > 100ull * 1000000ull)
+        s_mouse_capture_click = 0;
 
     if (s_mouse_captured) {
         const Uint8 *keys = SDL_GetKeyboardState(NULL);
@@ -302,7 +319,10 @@ static int ac6_transform(const PSXModPadFrame *frame, PSXModPadOutput *out)
      * direct Cross bit from the same key is suppressed; LShift/L2 can still
      * override the release phase below. */
     if (s_db_enabled) {
-        if (l3_edge) s_db_request = 1;
+        if (l3_edge) {
+            s_db_request = 1;
+            host_osd_push("Doble boost + hold", 900);
+        }
         if (s_db_request || s_db_active || l3) {
             out->buttons |= PAD_CROSS | PAD_L3;
             if (s_db_active && s_db_cross) out->buttons &= ~PAD_CROSS;
