@@ -13,29 +13,23 @@ keybind template in this repository are MIT.
 > **Development status:** this profile and the project are under active
 > development, built with AI agents under human review. Expect changes.
 
-## Status (2026-12-08)
+## Status (2026-12-09)
 
+- **User-confirmed working** (2026-12-09): mouse capture stays active while
+  holding LMB and moving the camera/controls; the cursor no longer reaches the
+  desktop. Space (tap + hold) triggers the flight/double boost reliably.
 - Build: `bootstrap-kbm-controls.sh` succeeds and reuses
-  `generated-trueanalogs/`.
-- Headless boot: `local.ac6-controls.pad` (triggers plus KBM mouse) activates;
-  P1 reports `type=1` (DualShock) and `analog=true`; the game reaches
-  `game_entry` at frame 98.
-- P1 stays on the keyboard with a connected pad parked on P2
-  (`p2_device = "auto"`).
-- Latest windowed run: 11208 frames, exit via window close, 59.28% native, 0
-  unsupported instructions and 0 break vectors. The debug pad state showed the
-  mouse policy driving P1's right stick while the P2 gamepad stayed neutral.
-- Replay analysis exercised fire (Square), blade (Circle), boost (Cross), mouse
-  look, WASD movement, weapon change (Triangle/R) and L3 (Space). The Space
-  macro produced paired Cross presses about four frames apart (for example
-  frames 4722/4726 and 4778/4782).
-- Capture-anywhere and the double-boost macro are in this run; whether the
-  double boost actually triggers flight and the qualitative camera feel still
-  need user confirmation.
-- The current revision integrates mouse look into `local.ac6-controls.pad` and
-  drops the separate local mouse policy; this targets the capture resets seen
-  during fast mouse movement. Windowed validation of the integrated path is
-  pending.
+  `generated-trueanalogs/`; headless boot reaches `game_entry` at frame 98 with
+  P1 on the keyboard and a connected pad parked on P2 (`p2_device = "auto"`).
+- Mouse look is integrated into `local.ac6-controls.pad` via SDL relative mode
+  (no separate local mouse policy or window rect). The capture click is
+  consumed; Escape or focus loss releases; menus stay neutral.
+- Double boost is a VBlank macro: 2-frame Cross tap, 2-frame gap, then Cross
+  held while Space is held (minimum 4 frames).
+- Key map: LMB fire, RMB blade, LShift boost/dash, R change weapon, Space double
+  boost + hold. All are remappable in `keybinds.ini`.
+- Windowed runs reached gameplay with 0 unsupported instructions and 0 break
+  vectors; the branch remains experimental.
 
 ## Requirements
 

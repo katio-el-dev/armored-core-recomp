@@ -13,29 +13,23 @@ plantilla de teclas de este repositorio son MIT.
 > **Estado de desarrollo:** este perfil y el proyecto están en desarrollo
 > activo, construidos con agentes de IA bajo revisión humana. Espere cambios.
 
-## Estado (2026-12-08)
+## Estado (2026-12-09)
 
+- **Confirmado por el usuario** (2026-12-09): la captura del mouse se mantiene
+  al sostener LMB y mover cámara/controles; el cursor ya no pasa al escritorio.
+  Space (tap + mantener) dispara el vuelo/doble boost de forma fiable.
 - Build: `bootstrap-kbm-controls.sh` compila y reutiliza
-  `generated-trueanalogs/`.
-- Arranque headless: `local.ac6-controls.pad` (gatillos y mouse KBM) se
-  activa; P1 reporta `type=1` (DualShock) y `analog=true`; el juego llega a
-  `game_entry` en el frame 98.
-- P1 permanece en el teclado y un mando conectado queda aparcado en P2
-  (`p2_device = "auto"`).
-- Última ejecución en ventana: 11208 frames, salida por cierre de ventana,
-  59,28 % nativo, 0 instrucciones sin soporte y 0 break vectors. El estado del
-  pad en debug mostró la política de mouse moviendo el stick derecho de P1
-  mientras el mando de P2 permanecía centrado.
-- El replay ejercitó disparo (Square), blade (Circle), boost (Cross), mouse
-  look, movimiento WASD, cambio de arma (Triangle/R) y L3 (Espacio). El macro
-  de Espacio produjo pares de Cross separados unos cuatro frames (por ejemplo
-  frames 4722/4726 y 4778/4782).
-- La captura en cualquier pantalla y el macro de doble boost están en este run;
-  falta confirmar si el doble boost dispara el vuelo y validar la sensación de
-  cámara.
-- La revisión actual integra el mouse en `local.ac6-controls.pad` y elimina la
-  política local de mouse separada; el objetivo son los resets de captura con
-  movimiento rápido. Falta validar la ruta integrada en ventana.
+  `generated-trueanalogs/`; el arranque headless llega a `game_entry` en el
+  frame 98 con P1 en teclado y un mando aparcado en P2 (`p2_device = "auto"`).
+- El mouse está integrado en `local.ac6-controls.pad` mediante modo relativo de
+  SDL (sin política local de mouse ni rect de ventana). El clic de captura se
+  consume; Escape o la pérdida de foco liberan; los menús quedan neutros.
+- El doble boost es un macro de VBlank: tap de Cross de 2 frames, gap de 2
+  frames y luego Cross mantenido mientras Space esté pulsado (mínimo 4 frames).
+- Mapa: LMB disparo, RMB blade, LShift boost/dash, R cambio de arma, Space doble
+  boost + mantener. Todo es remapeable en `keybinds.ini`.
+- Las ejecuciones en ventana llegaron al gameplay con 0 instrucciones sin
+  soporte y 0 break vectors; la rama sigue siendo experimental.
 
 ## Requisitos
 
