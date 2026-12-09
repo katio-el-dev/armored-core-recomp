@@ -8,501 +8,1320 @@
   "schema": "armored-core fdat slots v1",
   "slots": [
     {
+      "confidence": "high",
       "end_sector": "0x0011",
+      "evidence": {
+        "caller_check": false,
+        "capture_check": false,
+        "jal_inside": 23,
+        "jal_targets": 101,
+        "prologues": 36,
+        "runner_up": 3,
+        "score": 19,
+        "strict_pass": true
+      },
       "file_offset": "0x800",
       "index": 0,
+      "load_addr": "0x801C4B40",
+      "method": "jal-fit",
       "sha256": "b052d16e66ff6fa757f363bda13b8fd6da2d7080290b580e229bb1677f41ade5",
       "size": "0x8000",
       "start_sector": "0x0001"
     },
     {
+      "confidence": "high",
       "end_sector": "0x0085",
+      "evidence": {
+        "caller_check": false,
+        "capture_check": false,
+        "jal_inside": 9,
+        "jal_targets": 57,
+        "prologues": 28,
+        "runner_up": 2,
+        "score": 8,
+        "strict_pass": true
+      },
       "file_offset": "0x3F800",
       "index": 1,
+      "load_addr": "0x801C4B40",
+      "method": "jal-fit",
       "sha256": "226eeccf7383d32d5aaeb646d0007d390d87cb24711e010446ec4924570c99eb",
       "size": "0x3000",
       "start_sector": "0x007F"
     },
     {
+      "confidence": "low",
       "end_sector": "0x01C5",
+      "evidence": {
+        "caller_check": false,
+        "capture_check": false,
+        "jal_inside": 5,
+        "jal_targets": 54,
+        "prologues": 29,
+        "runner_up": 3,
+        "score": 5,
+        "strict_pass": false
+      },
       "file_offset": "0xDF800",
       "index": 2,
+      "load_addr": "0x801C4B40",
+      "method": "jal-fit",
       "sha256": "9775d798210bdb62c1da73b2ad66ab5b35b49fb51b8197b51afeaed25952184e",
       "size": "0x3000",
       "start_sector": "0x01BF"
     },
     {
+      "confidence": "low",
       "end_sector": "0x0252",
+      "evidence": {
+        "caller_check": false,
+        "capture_check": false,
+        "jal_inside": 7,
+        "jal_targets": 44,
+        "prologues": 21,
+        "runner_up": 2,
+        "score": 4,
+        "strict_pass": false
+      },
       "file_offset": "0x127000",
       "index": 3,
+      "load_addr": "0x801C4B40",
+      "method": "jal-fit",
       "sha256": "a9c980a96086a1dad3750db19e408279dd4765736b4c01dbe1d3465bcbd38632",
       "size": "0x2000",
       "start_sector": "0x024E"
     },
     {
+      "confidence": "high",
       "end_sector": "0x035C",
+      "evidence": {
+        "caller_check": false,
+        "capture_check": false,
+        "jal_inside": 31,
+        "jal_targets": 120,
+        "prologues": 57,
+        "runner_up": 4,
+        "score": 27,
+        "strict_pass": true
+      },
       "file_offset": "0x1A5800",
       "index": 4,
+      "load_addr": "0x801C4B40",
+      "method": "jal-fit",
       "sha256": "dc6c17c563bd8d4c21490e3e5d635096bc6802658b493c2300b072674e9635be",
       "size": "0x8800",
       "start_sector": "0x034B"
     },
     {
+      "confidence": "low",
       "end_sector": "0x0452",
+      "evidence": {
+        "caller_check": false,
+        "capture_check": false,
+        "jal_inside": 4,
+        "jal_targets": 43,
+        "prologues": 26,
+        "runner_up": 2,
+        "score": 3,
+        "strict_pass": false
+      },
       "file_offset": "0x226800",
       "index": 5,
+      "load_addr": "0x801C4B40",
+      "method": "jal-fit",
       "sha256": "910c3d2e4ab063d8b9fe72210a767e9149b22f1291bf7080e8abd736b5f89113",
       "size": "0x2800",
       "start_sector": "0x044D"
     },
     {
+      "confidence": "low",
       "end_sector": "0x04DB",
+      "evidence": {
+        "caller_check": false,
+        "capture_check": false,
+        "jal_inside": 5,
+        "jal_targets": 61,
+        "prologues": 38,
+        "runner_up": 2,
+        "score": 4,
+        "strict_pass": false
+      },
       "file_offset": "0x269800",
       "index": 6,
+      "load_addr": "0x801C4B40",
+      "method": "jal-fit",
       "sha256": "01ccfa4428fc88f83d1a7f26bf42c5ff26470c09d4d37848a6f6601cc82fdecc",
       "size": "0x4000",
       "start_sector": "0x04D3"
     },
     {
+      "confidence": "high",
       "end_sector": "0x0590",
+      "evidence": {
+        "caller_check": false,
+        "capture_check": false,
+        "jal_inside": 18,
+        "jal_targets": 76,
+        "prologues": 58,
+        "runner_up": 4,
+        "score": 16,
+        "strict_pass": true
+      },
       "file_offset": "0x2C3800",
       "index": 7,
+      "load_addr": "0x801C4B40",
+      "method": "jal-fit",
       "sha256": "414fd0a71b45a8e738b94ea1d33c03de49bf82660570a81990dfd7e8ffd89ef2",
       "size": "0x4800",
       "start_sector": "0x0587"
     },
     {
+      "confidence": "high",
       "end_sector": "0x06B3",
+      "evidence": {
+        "caller_check": false,
+        "capture_check": false,
+        "jal_inside": 32,
+        "jal_targets": 137,
+        "prologues": 69,
+        "runner_up": 4,
+        "score": 26,
+        "strict_pass": true
+      },
       "file_offset": "0x34F000",
       "index": 8,
+      "load_addr": "0x801C4B40",
+      "method": "jal-fit",
       "sha256": "0ffab22d36baa64c70a372eb25e41238fd8528993979d24bf05677fb8d7a2a36",
       "size": "0xA800",
       "start_sector": "0x069E"
     },
     {
+      "confidence": "low",
       "end_sector": "0x0806",
+      "evidence": {
+        "caller_check": false,
+        "capture_check": false,
+        "jal_inside": 14,
+        "jal_targets": 76,
+        "prologues": 51,
+        "runner_up": 3,
+        "score": 12,
+        "strict_pass": false
+      },
       "file_offset": "0x3FF000",
       "index": 9,
+      "load_addr": "0x801C4B40",
+      "method": "jal-fit",
       "sha256": "3ee79d9d8be9cefbdaf24fee40d9fdf125e1667ee39871e2f7fe2e5d8651bbbd",
       "size": "0x4000",
       "start_sector": "0x07FE"
     },
     {
+      "confidence": "high",
       "end_sector": "0x08B6",
+      "evidence": {
+        "caller_check": false,
+        "capture_check": false,
+        "jal_inside": 23,
+        "jal_targets": 102,
+        "prologues": 34,
+        "runner_up": 3,
+        "score": 19,
+        "strict_pass": true
+      },
       "file_offset": "0x454000",
       "index": 10,
+      "load_addr": "0x801C4B40",
+      "method": "jal-fit",
       "sha256": "34476581291812a2e4007fb7ae1b52c85d28ecee564c38009162c608de1d9820",
       "size": "0x7000",
       "start_sector": "0x08A8"
     },
     {
+      "confidence": "low",
       "end_sector": "0x093E",
+      "evidence": {
+        "caller_check": false,
+        "capture_check": false,
+        "jal_inside": 6,
+        "jal_targets": 57,
+        "prologues": 32,
+        "runner_up": 3,
+        "score": 5,
+        "strict_pass": false
+      },
       "file_offset": "0x49B800",
       "index": 11,
+      "load_addr": "0x801C4B40",
+      "method": "jal-fit",
       "sha256": "9ff8abcdf390f584e8352cb07ca9a2160e9eb56fc92ad1bd5eeb1b72731ba70f",
       "size": "0x3800",
       "start_sector": "0x0937"
     },
     {
+      "confidence": "low",
       "end_sector": "0x09FC",
+      "evidence": {
+        "caller_check": false,
+        "capture_check": false,
+        "jal_inside": 8,
+        "jal_targets": 53,
+        "prologues": 35,
+        "runner_up": 2,
+        "score": 7,
+        "strict_pass": false
+      },
       "file_offset": "0x4FB000",
       "index": 12,
+      "load_addr": "0x801C4B40",
+      "method": "jal-fit",
       "sha256": "e1e90f93a8538ca5ba6eb53f9eed26d10c4b1251ffa3048d42db137d4e83e7f4",
       "size": "0x3000",
       "start_sector": "0x09F6"
     },
     {
+      "confidence": "high",
       "end_sector": "0x0AA5",
+      "evidence": {
+        "caller_check": false,
+        "capture_check": false,
+        "jal_inside": 24,
+        "jal_targets": 106,
+        "prologues": 35,
+        "runner_up": 3,
+        "score": 19,
+        "strict_pass": true
+      },
       "file_offset": "0x54B800",
       "index": 13,
+      "load_addr": "0x801C4B40",
+      "method": "jal-fit",
       "sha256": "e5e62f8fd94cd3a17dd87e196873105c7aa020166d646bdbe9658f634a4dd9e7",
       "size": "0x7000",
       "start_sector": "0x0A97"
     },
     {
+      "confidence": "low",
       "end_sector": "0x0B97",
+      "evidence": {
+        "caller_check": false,
+        "capture_check": false,
+        "jal_inside": 9,
+        "jal_targets": 65,
+        "prologues": 33,
+        "runner_up": 2,
+        "score": 8,
+        "strict_pass": false
+      },
       "file_offset": "0x5C8000",
       "index": 14,
+      "load_addr": "0x801C4B40",
+      "method": "jal-fit",
       "sha256": "010cdd264d160f22bc8c877c0113d87def18cd1622b0bd5067cf58a400927a01",
       "size": "0x3800",
       "start_sector": "0x0B90"
     },
     {
+      "confidence": "high",
       "end_sector": "0x0C0D",
+      "evidence": {
+        "caller_check": false,
+        "capture_check": false,
+        "jal_inside": 19,
+        "jal_targets": 74,
+        "prologues": 49,
+        "runner_up": 4,
+        "score": 18,
+        "strict_pass": true
+      },
       "file_offset": "0x602800",
       "index": 15,
+      "load_addr": "0x801C4B40",
+      "method": "jal-fit",
       "sha256": "24a10ac37e6e47dac8d1038398aedd5c7b661f182f4d780ed65b3396f86caf74",
       "size": "0x4000",
       "start_sector": "0x0C05"
     },
     {
+      "confidence": "high",
       "end_sector": "0x0D16",
+      "evidence": {
+        "caller_check": false,
+        "capture_check": false,
+        "jal_inside": 31,
+        "jal_targets": 125,
+        "prologues": 59,
+        "runner_up": 5,
+        "score": 25,
+        "strict_pass": true
+      },
       "file_offset": "0x682800",
       "index": 17,
+      "load_addr": "0x801C4B40",
+      "method": "jal-fit",
       "sha256": "aa2b5ab80c2cd2a8db1c35335917f4403c85e0fbd335b3c076238ef30fee4ee2",
       "size": "0x8800",
       "start_sector": "0x0D05"
     },
     {
+      "confidence": "high",
       "end_sector": "0x0DB9",
+      "evidence": {
+        "caller_check": false,
+        "capture_check": false,
+        "jal_inside": 12,
+        "jal_targets": 68,
+        "prologues": 40,
+        "runner_up": 3,
+        "score": 11,
+        "strict_pass": true
+      },
       "file_offset": "0x6D9000",
       "index": 18,
+      "load_addr": "0x801C4B40",
+      "method": "jal-fit",
       "sha256": "826da7c1c86c71c5ff0640ad4b21872d6dc4ef775c19999a5b18521122bf0c4f",
       "size": "0x3800",
       "start_sector": "0x0DB2"
     },
     {
+      "confidence": "low",
       "end_sector": "0x0ED3",
+      "evidence": {
+        "caller_check": false,
+        "capture_check": false,
+        "jal_inside": 6,
+        "jal_targets": 42,
+        "prologues": 23,
+        "runner_up": 2,
+        "score": 4,
+        "strict_pass": false
+      },
       "file_offset": "0x767000",
       "index": 19,
+      "load_addr": "0x801C4B40",
+      "method": "jal-fit",
       "sha256": "f71e0056cbba6506f5afc3d2a15b8e590a9ed26dfe73daf43195da26b9b6d6a0",
       "size": "0x2800",
       "start_sector": "0x0ECE"
     },
     {
+      "confidence": "high",
       "end_sector": "0x0FA0",
+      "evidence": {
+        "caller_check": false,
+        "capture_check": false,
+        "jal_inside": 29,
+        "jal_targets": 127,
+        "prologues": 57,
+        "runner_up": 4,
+        "score": 23,
+        "strict_pass": true
+      },
       "file_offset": "0x7C7000",
       "index": 20,
+      "load_addr": "0x801C4B40",
+      "method": "jal-fit",
       "sha256": "299fb9668cea8e7904f160e5e0f2773353642466039bf3a4185fb04188e8fc97",
       "size": "0x9000",
       "start_sector": "0x0F8E"
     },
     {
+      "confidence": "high",
       "end_sector": "0x1169",
+      "evidence": {
+        "caller_check": false,
+        "capture_check": false,
+        "jal_inside": 29,
+        "jal_targets": 121,
+        "prologues": 64,
+        "runner_up": 4,
+        "score": 25,
+        "strict_pass": true
+      },
       "file_offset": "0x8AB000",
       "index": 21,
+      "load_addr": "0x801C4B40",
+      "method": "jal-fit",
       "sha256": "d73c06c3d42fb4b295c89c2d8b34722062e6ae971fb7b4f5488e38b744340e1a",
       "size": "0x9800",
       "start_sector": "0x1156"
     },
     {
+      "confidence": "high",
       "end_sector": "0x12B0",
+      "evidence": {
+        "caller_check": false,
+        "capture_check": false,
+        "jal_inside": 27,
+        "jal_targets": 126,
+        "prologues": 52,
+        "runner_up": 3,
+        "score": 23,
+        "strict_pass": true
+      },
       "file_offset": "0x94F800",
       "index": 22,
+      "load_addr": "0x801C4B40",
+      "method": "jal-fit",
       "sha256": "560bef0a78fa902d5d1e2c384ee3a92af27f6ab63fe9a2fe3c3d622aa7841751",
       "size": "0x8800",
       "start_sector": "0x129F"
     },
     {
+      "confidence": "high",
       "end_sector": "0x139B",
+      "evidence": {
+        "caller_check": false,
+        "capture_check": false,
+        "jal_inside": 23,
+        "jal_targets": 105,
+        "prologues": 42,
+        "runner_up": 3,
+        "score": 19,
+        "strict_pass": true
+      },
       "file_offset": "0x9C5800",
       "index": 23,
+      "load_addr": "0x801C4B40",
+      "method": "jal-fit",
       "sha256": "87ed0c253838d9db7fd9d5653c8eefbc5d1b816a5b2ddec35bcea35199806b74",
       "size": "0x8000",
       "start_sector": "0x138B"
     },
     {
+      "confidence": "high",
       "end_sector": "0x149A",
+      "evidence": {
+        "caller_check": false,
+        "capture_check": false,
+        "jal_inside": 25,
+        "jal_targets": 108,
+        "prologues": 46,
+        "runner_up": 3,
+        "score": 20,
+        "strict_pass": true
+      },
       "file_offset": "0xA45800",
       "index": 24,
+      "load_addr": "0x801C4B40",
+      "method": "jal-fit",
       "sha256": "b12859d452856dfb501f5202222174cd45dcb89e6290421c18f0d921ef238520",
       "size": "0x7800",
       "start_sector": "0x148B"
     },
     {
+      "confidence": "high",
       "end_sector": "0x154A",
+      "evidence": {
+        "caller_check": false,
+        "capture_check": false,
+        "jal_inside": 30,
+        "jal_targets": 124,
+        "prologues": 62,
+        "runner_up": 4,
+        "score": 25,
+        "strict_pass": true
+      },
       "file_offset": "0xA9B800",
       "index": 25,
+      "load_addr": "0x801C4B40",
+      "method": "jal-fit",
       "sha256": "0af7685ff897d37f9a78d7690de3ba2aa46f323357eff79aabc1a612999473f2",
       "size": "0x9800",
       "start_sector": "0x1537"
     },
     {
+      "confidence": "high",
       "end_sector": "0x160D",
+      "evidence": {
+        "caller_check": false,
+        "capture_check": false,
+        "jal_inside": 27,
+        "jal_targets": 120,
+        "prologues": 54,
+        "runner_up": 4,
+        "score": 23,
+        "strict_pass": true
+      },
       "file_offset": "0xAFC000",
       "index": 26,
+      "load_addr": "0x801C4B40",
+      "method": "jal-fit",
       "sha256": "bf92625d60e7983f90299c255cc3f7c0350ea81f345e6f3e94a140760dea3b2d",
       "size": "0xA800",
       "start_sector": "0x15F8"
     },
     {
+      "confidence": "high",
       "end_sector": "0x16F8",
+      "evidence": {
+        "caller_check": false,
+        "capture_check": false,
+        "jal_inside": 24,
+        "jal_targets": 102,
+        "prologues": 37,
+        "runner_up": 3,
+        "score": 20,
+        "strict_pass": true
+      },
       "file_offset": "0xB75000",
       "index": 27,
+      "load_addr": "0x801C4B40",
+      "method": "jal-fit",
       "sha256": "ab2a65aaa85f76daa97818fe4e92c60a592c2ba97c0ecc57867fddc47be0fd6e",
       "size": "0x7000",
       "start_sector": "0x16EA"
     },
     {
+      "confidence": "high",
       "end_sector": "0x17AF",
+      "evidence": {
+        "caller_check": false,
+        "capture_check": false,
+        "jal_inside": 33,
+        "jal_targets": 124,
+        "prologues": 60,
+        "runner_up": 4,
+        "score": 26,
+        "strict_pass": true
+      },
       "file_offset": "0xBCE000",
       "index": 28,
+      "load_addr": "0x801C4B40",
+      "method": "jal-fit",
       "sha256": "b3b7b2c68c1afe83aa0991beaaddbd93b9f92700a5ab0eb76a540d5aa761c581",
       "size": "0x9800",
       "start_sector": "0x179C"
     },
     {
+      "confidence": "high",
       "end_sector": "0x18A1",
+      "evidence": {
+        "caller_check": false,
+        "capture_check": false,
+        "jal_inside": 30,
+        "jal_targets": 113,
+        "prologues": 56,
+        "runner_up": 4,
+        "score": 26,
+        "strict_pass": true
+      },
       "file_offset": "0xC48000",
       "index": 30,
+      "load_addr": "0x801C4B40",
+      "method": "jal-fit",
       "sha256": "97c006446f8efe93dd4ba98d6040206a3b40c853dfd6068d983b2bc0016f0387",
       "size": "0x8800",
       "start_sector": "0x1890"
     },
     {
+      "confidence": "high",
       "end_sector": "0x196E",
+      "evidence": {
+        "caller_check": false,
+        "capture_check": false,
+        "jal_inside": 29,
+        "jal_targets": 111,
+        "prologues": 51,
+        "runner_up": 3,
+        "score": 25,
+        "strict_pass": true
+      },
       "file_offset": "0xCAE800",
       "index": 31,
+      "load_addr": "0x801C4B40",
+      "method": "jal-fit",
       "sha256": "ff559329b02d1b2bc369e84236a03d9d228f5c056177cbb10d6c7f8ce1a67c6f",
       "size": "0x8800",
       "start_sector": "0x195D"
     },
     {
+      "confidence": "high",
       "end_sector": "0x1A1D",
+      "evidence": {
+        "caller_check": false,
+        "capture_check": false,
+        "jal_inside": 9,
+        "jal_targets": 62,
+        "prologues": 29,
+        "runner_up": 2,
+        "score": 8,
+        "strict_pass": true
+      },
       "file_offset": "0xD0B800",
       "index": 32,
+      "load_addr": "0x801C4B40",
+      "method": "jal-fit",
       "sha256": "1576e7411549157956295a23563a8ed6f213561989ead0ccc1327f3db501e134",
       "size": "0x3000",
       "start_sector": "0x1A17"
     },
     {
+      "confidence": "high",
       "end_sector": "0x1AE0",
+      "evidence": {
+        "caller_check": false,
+        "capture_check": false,
+        "jal_inside": 24,
+        "jal_targets": 110,
+        "prologues": 47,
+        "runner_up": 3,
+        "score": 20,
+        "strict_pass": true
+      },
       "file_offset": "0xD68000",
       "index": 33,
+      "load_addr": "0x801C4B40",
+      "method": "jal-fit",
       "sha256": "546ba7fb20963f5543609496b3cc2494037080b23e2e736325d794429ba847f2",
       "size": "0x8000",
       "start_sector": "0x1AD0"
     },
     {
+      "confidence": "high",
       "end_sector": "0x1BD9",
+      "evidence": {
+        "caller_check": false,
+        "capture_check": false,
+        "jal_inside": 25,
+        "jal_targets": 113,
+        "prologues": 50,
+        "runner_up": 3,
+        "score": 20,
+        "strict_pass": true
+      },
       "file_offset": "0xDE4800",
       "index": 34,
+      "load_addr": "0x801C4B40",
+      "method": "jal-fit",
       "sha256": "19de56868884e976ede5e621916db20d68d222227c133330912f8e4d4480fbbb",
       "size": "0x8000",
       "start_sector": "0x1BC9"
     },
     {
+      "confidence": "none",
       "end_sector": "0x1CA9",
+      "evidence": {
+        "jal_inside": 2,
+        "jal_targets": 31,
+        "prologues": 12,
+        "runner_up": 2,
+        "score": 2,
+        "strict_pass": false
+      },
       "file_offset": "0xE53000",
       "index": 35,
+      "method": "jal-fit",
       "sha256": "6f5b853f8951cfb3cdf48a63493869d28fd95b0ed0183ac261091f8b639288ff",
       "size": "0x1800",
       "start_sector": "0x1CA6"
     },
     {
+      "confidence": "low",
       "end_sector": "0x1D4D",
+      "evidence": {
+        "caller_check": false,
+        "capture_check": false,
+        "jal_inside": 3,
+        "jal_targets": 44,
+        "prologues": 22,
+        "runner_up": 2,
+        "score": 3,
+        "strict_pass": false
+      },
       "file_offset": "0xEA3800",
       "index": 36,
+      "load_addr": "0x801C4B40",
+      "method": "jal-fit",
       "sha256": "ddc4936fdd90920198d3fbd5d2c753152104c0043e8069109e699965e593ed77",
       "size": "0x3000",
       "start_sector": "0x1D47"
     },
     {
+      "confidence": "low",
       "end_sector": "0x1DAF",
+      "evidence": {
+        "caller_check": false,
+        "capture_check": false,
+        "jal_inside": 8,
+        "jal_targets": 58,
+        "prologues": 30,
+        "runner_up": 4,
+        "score": 7,
+        "strict_pass": false
+      },
       "file_offset": "0xED4800",
       "index": 37,
+      "load_addr": "0x801C4B40",
+      "method": "jal-fit",
       "sha256": "ad2a6a43de83f26222b48c42947dc9cc961627b642fc10c1a9b7a2a976fa4073",
       "size": "0x3000",
       "start_sector": "0x1DA9"
     },
     {
+      "confidence": "high",
       "end_sector": "0x1E61",
+      "evidence": {
+        "caller_check": false,
+        "capture_check": false,
+        "jal_inside": 24,
+        "jal_targets": 107,
+        "prologues": 40,
+        "runner_up": 3,
+        "score": 19,
+        "strict_pass": true
+      },
       "file_offset": "0xF29000",
       "index": 38,
+      "load_addr": "0x801C4B40",
+      "method": "jal-fit",
       "sha256": "a8d8692dfcf8e372229477d45b28f42baea82783870b75be01844964974ffaaf",
       "size": "0x7800",
       "start_sector": "0x1E52"
     },
     {
+      "confidence": "high",
       "end_sector": "0x1F3F",
+      "evidence": {
+        "caller_check": false,
+        "capture_check": false,
+        "jal_inside": 28,
+        "jal_targets": 118,
+        "prologues": 57,
+        "runner_up": 4,
+        "score": 23,
+        "strict_pass": true
+      },
       "file_offset": "0xF97000",
       "index": 40,
+      "load_addr": "0x801C4B40",
+      "method": "jal-fit",
       "sha256": "796ff396b2099d678c438141f7b21aa27e2182649023d6dc6e4c6df0539bf565",
       "size": "0x8800",
       "start_sector": "0x1F2E"
     },
     {
+      "confidence": "high",
       "end_sector": "0x2011",
+      "evidence": {
+        "caller_check": false,
+        "capture_check": false,
+        "jal_inside": 33,
+        "jal_targets": 124,
+        "prologues": 62,
+        "runner_up": 4,
+        "score": 27,
+        "strict_pass": true
+      },
       "file_offset": "0xFFF000",
       "index": 41,
+      "load_addr": "0x801C4B40",
+      "method": "jal-fit",
       "sha256": "1a55280c353b9d92110bba3c4bef5265da45a4e55185ffaa6d04a0946a2544e1",
       "size": "0x9800",
       "start_sector": "0x1FFE"
     },
     {
+      "confidence": "low",
       "end_sector": "0x216B",
+      "evidence": {
+        "caller_check": false,
+        "capture_check": false,
+        "jal_inside": 13,
+        "jal_targets": 71,
+        "prologues": 49,
+        "runner_up": 3,
+        "score": 10,
+        "strict_pass": false
+      },
       "file_offset": "0x10B2000",
       "index": 42,
+      "load_addr": "0x801C4B40",
+      "method": "jal-fit",
       "sha256": "d9e61c7559644b4de8028fef9d5ae674ba1c826eba82e7fb9dea9263b33197fd",
       "size": "0x3800",
       "start_sector": "0x2164"
     },
     {
+      "confidence": "high",
       "end_sector": "0x229A",
+      "evidence": {
+        "caller_check": false,
+        "capture_check": false,
+        "jal_inside": 31,
+        "jal_targets": 122,
+        "prologues": 63,
+        "runner_up": 4,
+        "score": 26,
+        "strict_pass": true
+      },
       "file_offset": "0x1143800",
       "index": 43,
+      "load_addr": "0x801C4B40",
+      "method": "jal-fit",
       "sha256": "7f15f46b65fe490fbd51fd4fcbeae7fc547e02550cfb3f6f10b4f84f628a0cc5",
       "size": "0x9800",
       "start_sector": "0x2287"
     },
     {
+      "confidence": "high",
       "end_sector": "0x238A",
+      "evidence": {
+        "caller_check": false,
+        "capture_check": false,
+        "jal_inside": 25,
+        "jal_targets": 118,
+        "prologues": 48,
+        "runner_up": 3,
+        "score": 20,
+        "strict_pass": true
+      },
       "file_offset": "0x11BC800",
       "index": 44,
+      "load_addr": "0x801C4B40",
+      "method": "jal-fit",
       "sha256": "7e917851faff693d6e6858dc40944665974de60dbc08d7068a46886f2074e6ab",
       "size": "0x8800",
       "start_sector": "0x2379"
     },
     {
+      "confidence": "high",
       "end_sector": "0x24C9",
+      "evidence": {
+        "caller_check": false,
+        "capture_check": false,
+        "jal_inside": 29,
+        "jal_targets": 124,
+        "prologues": 63,
+        "runner_up": 4,
+        "score": 24,
+        "strict_pass": true
+      },
       "file_offset": "0x125B800",
       "index": 45,
+      "load_addr": "0x801C4B40",
+      "method": "jal-fit",
       "sha256": "d36fd863b549e9ac5bc5581ec57573be952db5b92382af6b0c9fe9be2e1d3564",
       "size": "0x9000",
       "start_sector": "0x24B7"
     },
     {
+      "confidence": "high",
       "end_sector": "0x2647",
+      "evidence": {
+        "caller_check": false,
+        "capture_check": false,
+        "jal_inside": 30,
+        "jal_targets": 123,
+        "prologues": 57,
+        "runner_up": 4,
+        "score": 23,
+        "strict_pass": true
+      },
       "file_offset": "0x131A800",
       "index": 46,
+      "load_addr": "0x801C4B40",
+      "method": "jal-fit",
       "sha256": "ada8d5db034cd02d2967dbf429a225680019321992ec21109b67c66e9c030a0c",
       "size": "0x9000",
       "start_sector": "0x2635"
     },
     {
+      "confidence": "high",
       "end_sector": "0x27A1",
+      "evidence": {
+        "caller_check": false,
+        "capture_check": false,
+        "jal_inside": 23,
+        "jal_targets": 107,
+        "prologues": 46,
+        "runner_up": 3,
+        "score": 19,
+        "strict_pass": true
+      },
       "file_offset": "0x13C7800",
       "index": 47,
+      "load_addr": "0x801C4B40",
+      "method": "jal-fit",
       "sha256": "0d161eda52d076b8bd801dc14397cc65eb66249fd966c9d9e5382be83118e7f6",
       "size": "0x9000",
       "start_sector": "0x278F"
     },
     {
+      "confidence": "high",
       "end_sector": "0x290B",
+      "evidence": {
+        "caller_check": false,
+        "capture_check": false,
+        "jal_inside": 27,
+        "jal_targets": 117,
+        "prologues": 54,
+        "runner_up": 3,
+        "score": 22,
+        "strict_pass": true
+      },
       "file_offset": "0x147B800",
       "index": 48,
+      "load_addr": "0x801C4B40",
+      "method": "jal-fit",
       "sha256": "85fef5a847277c0f0560ebc8807103f057d32ea712e9c136eaa458356a026202",
       "size": "0xA000",
       "start_sector": "0x28F7"
     },
     {
+      "confidence": "high",
       "end_sector": "0x2A47",
+      "evidence": {
+        "caller_check": false,
+        "capture_check": false,
+        "jal_inside": 30,
+        "jal_targets": 124,
+        "prologues": 68,
+        "runner_up": 5,
+        "score": 24,
+        "strict_pass": true
+      },
       "file_offset": "0x1519000",
       "index": 49,
+      "load_addr": "0x801C4B40",
+      "method": "jal-fit",
       "sha256": "9c40a54e5ff0ce8417a288f37cda412b4b3f138f0c228818649b68e97dd7010c",
       "size": "0xA800",
       "start_sector": "0x2A32"
     },
     {
+      "confidence": "high",
       "end_sector": "0x2B7E",
+      "evidence": {
+        "caller_check": false,
+        "capture_check": false,
+        "jal_inside": 23,
+        "jal_targets": 101,
+        "prologues": 32,
+        "runner_up": 2,
+        "score": 19,
+        "strict_pass": true
+      },
       "file_offset": "0x15B8000",
       "index": 60,
+      "load_addr": "0x801C4B40",
+      "method": "jal-fit",
       "sha256": "d5cefbaa5e8897067df8cf554d58374dd09dacfc501c879cf0612e5c8b7d93bb",
       "size": "0x7000",
       "start_sector": "0x2B70"
     },
     {
+      "confidence": "high",
       "end_sector": "0x2C1D",
+      "evidence": {
+        "caller_check": false,
+        "capture_check": false,
+        "jal_inside": 23,
+        "jal_targets": 102,
+        "prologues": 34,
+        "runner_up": 2,
+        "score": 19,
+        "strict_pass": true
+      },
       "file_offset": "0x1606800",
       "index": 70,
+      "load_addr": "0x801C4B40",
+      "method": "jal-fit",
       "sha256": "41b11c59de809404a9e61deb28778cba1cffbae1daa0866e304fea1d5f33aee5",
       "size": "0x8000",
       "start_sector": "0x2C0D"
     },
     {
+      "confidence": "none",
       "end_sector": "0x2C8E",
+      "evidence": {
+        "jal_inside": 1,
+        "jal_targets": 13,
+        "prologues": 7,
+        "runner_up": 1,
+        "score": 1,
+        "strict_pass": false
+      },
       "file_offset": "0x1645800",
       "index": 80,
+      "method": "jal-fit",
       "sha256": "81dc7f57e9b7187f55134580d7c00a2f49ab8c146ea63b3e6c74ecff4c109fdf",
       "size": "0x1800",
       "start_sector": "0x2C8B"
     },
     {
+      "confidence": "none",
       "end_sector": "0x2CC1",
+      "evidence": {
+        "jal_inside": 3,
+        "jal_targets": 11,
+        "prologues": 7,
+        "runner_up": 1,
+        "score": 2,
+        "strict_pass": false
+      },
       "file_offset": "0x165F000",
       "index": 81,
+      "method": "jal-fit",
       "sha256": "ce29c8556295bfdf4ac2092119f9059404d83785ee6e2c0eb3413639243786d7",
       "size": "0x1800",
       "start_sector": "0x2CBE"
     },
     {
+      "confidence": "none",
       "end_sector": "0x2D4D",
+      "evidence": {
+        "jal_inside": 2,
+        "jal_targets": 9,
+        "prologues": 5,
+        "runner_up": 1,
+        "score": 1,
+        "strict_pass": false
+      },
       "file_offset": "0x16A5000",
       "index": 82,
+      "method": "jal-fit",
       "sha256": "f4278cf17bab87b89ca7616a732221b13a8dd9e3de72009c65a2b3bee914c8b8",
       "size": "0x1800",
       "start_sector": "0x2D4A"
     },
     {
+      "confidence": "none",
       "end_sector": "0x2D7F",
+      "evidence": {
+        "jal_inside": 1,
+        "jal_targets": 2,
+        "prologues": 2,
+        "runner_up": 1,
+        "score": 1,
+        "strict_pass": false
+      },
       "file_offset": "0x16BE800",
       "index": 83,
+      "method": "jal-fit",
       "sha256": "d009001bef6f5d5a78f02bad18b7b88467045fe21d83c9a4dc73fdaeda5f383b",
       "size": "0x1000",
       "start_sector": "0x2D7D"
     },
     {
+      "confidence": "none",
       "end_sector": "0x2DDF",
+      "evidence": {
+        "jal_inside": 1,
+        "jal_targets": 2,
+        "prologues": 2,
+        "runner_up": 1,
+        "score": 1,
+        "strict_pass": false
+      },
       "file_offset": "0x16EE800",
       "index": 84,
+      "method": "jal-fit",
       "sha256": "d009001bef6f5d5a78f02bad18b7b88467045fe21d83c9a4dc73fdaeda5f383b",
       "size": "0x1000",
       "start_sector": "0x2DDD"
     },
     {
+      "confidence": "none",
       "end_sector": "0x2E14",
+      "evidence": {
+        "jal_inside": 1,
+        "jal_targets": 5,
+        "prologues": 8,
+        "runner_up": 1,
+        "score": 1,
+        "strict_pass": false
+      },
       "file_offset": "0x1709000",
       "index": 90,
+      "method": "jal-fit",
       "sha256": "e9cacaa117783ca8905409cd2e6f6a5b97d8d60cacd84f9199e47ca7225462fc",
       "size": "0x1000",
       "start_sector": "0x2E12"
     },
     {
+      "confidence": "none",
       "end_sector": "0x2E7A",
+      "evidence": {
+        "jal_inside": 2,
+        "jal_targets": 11,
+        "prologues": 9,
+        "runner_up": 1,
+        "score": 1,
+        "strict_pass": false
+      },
       "file_offset": "0x173B800",
       "index": 91,
+      "method": "jal-fit",
       "sha256": "a64fbaaabf5cf9fb99bc0445f164577648fc2308499181e55a1805f88d2d9316",
       "size": "0x1800",
       "start_sector": "0x2E77"
     },
     {
+      "confidence": "none",
       "end_sector": "0x2F04",
+      "evidence": {
+        "jal_inside": 2,
+        "jal_targets": 10,
+        "prologues": 5,
+        "runner_up": 1,
+        "score": 1,
+        "strict_pass": false
+      },
       "file_offset": "0x1781000",
       "index": 92,
+      "method": "jal-fit",
       "sha256": "c4780a8755871f33fc6b818349bb5112be7c9065b0e8ecd9cf0a20b3bbd93c7e",
       "size": "0x1000",
       "start_sector": "0x2F02"
     },
     {
+      "confidence": "none",
       "end_sector": "0x2F67",
+      "evidence": {
+        "jal_inside": 2,
+        "jal_targets": 11,
+        "prologues": 6,
+        "runner_up": 1,
+        "score": 1,
+        "strict_pass": false
+      },
       "file_offset": "0x17B2800",
       "index": 93,
+      "method": "jal-fit",
       "sha256": "f705978a40a963d22f82c2d887dccf11fb8cbc46b2144f15f2d70a76534a0eb0",
       "size": "0x1000",
       "start_sector": "0x2F65"
     },
     {
+      "confidence": "none",
       "end_sector": "0x2FBB",
+      "evidence": {
+        "jal_inside": 0,
+        "jal_targets": 0,
+        "prologues": 0,
+        "runner_up": 0,
+        "score": 0,
+        "strict_pass": false
+      },
       "file_offset": "0x17DC800",
       "index": 94,
+      "method": "jal-fit",
       "sha256": "1d9618b786de758574a0f32f37522b3f892140a7caed374c89052fb5ee92bd58",
       "size": "0x1000",
       "start_sector": "0x2FB9"
     },
     {
+      "confidence": "none",
       "end_sector": "0x30BB",
+      "evidence": {
+        "jal_inside": 0,
+        "jal_targets": 3002,
+        "prologues": 0,
+        "runner_up": 0,
+        "score": 0,
+        "strict_pass": false
+      },
       "file_offset": "0x1818800",
       "index": 100,
+      "method": "jal-fit",
       "sha256": "b6a0cb03b7e1377ea8b5b48b402c5313e167e74a768aa8ef5e8cd893f86c81e7",
       "size": "0x45000",
       "start_sector": "0x3031"
     },
     {
+      "confidence": "high",
       "end_sector": "0x3250",
+      "evidence": {
+        "caller_check": false,
+        "capture_check": false,
+        "jal_inside": 497,
+        "jal_targets": 652,
+        "prologues": 434,
+        "runner_up": 15,
+        "score": 319,
+        "strict_pass": true
+      },
       "file_offset": "0x18E2000",
       "index": 101,
+      "load_addr": "0x8004ADA0",
+      "method": "jal-fit",
       "sha256": "7ed94d5f5da712014c99a0be5e5e416cadd2a72b5579a0ad7141c61b95bb7509",
       "size": "0x46000",
       "start_sector": "0x31C4"
     },
     {
+      "confidence": "high",
       "end_sector": "0x3356",
+      "evidence": {
+        "caller_check": false,
+        "capture_check": false,
+        "jal_inside": 463,
+        "jal_targets": 602,
+        "prologues": 408,
+        "runner_up": 19,
+        "score": 292,
+        "strict_pass": true
+      },
       "file_offset": "0x1969800",
       "index": 102,
+      "load_addr": "0x8004ADA0",
+      "method": "jal-fit",
       "sha256": "4cc0425c29f4e4a4a642f1a0ca966de133f67f649c9b10fb632e38f1c050682b",
       "size": "0x41800",
       "start_sector": "0x32D3"
     }
   ],
-  "unmapped": []
+  "unmapped": [
+    {
+      "index": 35,
+      "reason": "jal-fit ambiguo: mejor candidato con 2 votos (segundo 2); sin base verificable"
+    },
+    {
+      "index": 80,
+      "reason": "jal-fit ambiguo: mejor candidato con 1 votos (segundo 1); sin base verificable"
+    },
+    {
+      "index": 81,
+      "reason": "jal-fit no-mapeable: mejor candidato con 2 votos (segundo 1); sin base verificable"
+    },
+    {
+      "index": 82,
+      "reason": "jal-fit ambiguo: mejor candidato con 1 votos (segundo 1); sin base verificable"
+    },
+    {
+      "index": 83,
+      "reason": "jal-fit ambiguo: mejor candidato con 1 votos (segundo 1); sin base verificable"
+    },
+    {
+      "index": 84,
+      "reason": "jal-fit ambiguo: mejor candidato con 1 votos (segundo 1); sin base verificable"
+    },
+    {
+      "index": 90,
+      "reason": "jal-fit ambiguo: mejor candidato con 1 votos (segundo 1); sin base verificable"
+    },
+    {
+      "index": 91,
+      "reason": "jal-fit ambiguo: mejor candidato con 1 votos (segundo 1); sin base verificable"
+    },
+    {
+      "index": 92,
+      "reason": "jal-fit ambiguo: mejor candidato con 1 votos (segundo 1); sin base verificable"
+    },
+    {
+      "index": 93,
+      "reason": "jal-fit ambiguo: mejor candidato con 1 votos (segundo 1); sin base verificable"
+    },
+    {
+      "index": 94,
+      "reason": "jal-fit no-mapeable: mejor candidato con 0 votos (segundo 0); sin base verificable"
+    },
+    {
+      "index": 100,
+      "reason": "jal-fit no-mapeable: mejor candidato con 0 votos (segundo 0); sin base verificable"
+    }
+  ]
 }

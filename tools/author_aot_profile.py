@@ -104,18 +104,6 @@ def load_framework():
     return _FRAMEWORK
 
 
-def framework_disassembler():
-    """Return the framework's MIPS ``dis`` helper, or None when unavailable."""
-    fw = load_framework()
-    if not fw["loaded"]:
-        return None
-    try:
-        import disasm_helper  # type: ignore
-        return disasm_helper.dis
-    except Exception:
-        return None
-
-
 # ---------------------------------------------------------------------------
 # FDAT container parsing
 # ---------------------------------------------------------------------------
@@ -155,58 +143,6 @@ def slot_payload(buf, sector_ini, sector_fin):
         raise ToolError("member range %d..%d exceeds the container (%d bytes)"
                         % (start, end, len(buf)))
     return buf[start:end]
-
-
-# ---------------------------------------------------------------------------
-# disc access
-# ---------------------------------------------------------------------------
-
-def resolve_disc(disc_path):
-    """Resolve a CUE to its data-track BIN and compute the disc digests.
-
-    The cue -> bin resolution is delegated to the framework reader, never to a
-    private heuristic (plan note N-3).
-    """
-    fw = load_framework()
-    if not fw["loaded"]:
-        raise ToolError(_FRAMEWORK["error"])
-    eo = fw["extract_overlays"]
-    eg = fw["extract_generic"]
-    if not os.path.exists(disc_path):
-        raise ToolError("disc not found: %s" % disc_path)
-    if disc_path.lower().endswith(".cue"):
-        bin_path, is_raw = eg.parse_cue_datatrack(disc_path)
-    else:
-        bin_path, is_raw = disc_path, True
-    if not os.path.exists(bin_path):
-        raise ToolError("the data track referenced by %s is missing: %s"
-                        % (disc_path, bin_path))
-    sha1 = hashlib.sha1()
-    md5 = hashlib.md5()
-    with open(bin_path, "rb") as handle:
-        for chunk in iter(lambda: handle.read(1 << 20), b""):
-            sha1.update(chunk)
-            md5.update(chunk)
-    return {
-        "bin": bin_path,
-        "raw": is_raw,
-        "sha1": sha1.hexdigest(),
-        "md5": md5.hexdigest(),
-    }
-
-
-def read_container(disc):
-    """Read the FDAT container out of the resolved disc."""
-    fw = load_framework()
-    eo = fw["extract_overlays"]
-    reader = eo.DiscReader(disc["bin"], raw=disc["raw"])
-    try:
-        for path, lba, size in eo.enumerate_files(reader):
-            if path.upper() == CONTAINER:
-                return reader.read_file_bytes(lba, size)
-    finally:
-        reader.close()
-    raise ToolError("%s not found on the disc" % CONTAINER)
 
 
 # ---------------------------------------------------------------------------
@@ -349,6 +285,8 @@ def cmd_scan(args):
 
     slots = []
     unmapped = []
+    verdicts = {}
+    bases = set()
     for index, ini, fin in nonempty:
         payload = slot_payload(container, ini, fin)
         entry = {
@@ -359,7 +297,42 @@ def cmd_scan(args):
             "size": "0x%X" % len(payload),
             "sha256": hashlib.sha256(payload).hexdigest(),
         }
+        if args.jal_fit:
+            fit = jal_fit(payload)
+            verdict = classify_slot(fit)
+            verdicts[index] = verdict
+            evidence = {
+                "score": verdict["score"],
+                "runner_up": verdict["runner_up"],
+                "prologues": fit["prologues"],
+                "jal_targets": fit["jal_targets"],
+                "jal_inside": verdict["inside"],
+                "strict_pass": verdict["confidence"] == "high",
+            }
+            entry["method"] = "jal-fit"
+            if verdict["base"] is not None:
+                bases.add(verdict["base"])
+                entry["load_addr"] = "0x%08X" % verdict["base"]
+                entry["confidence"] = verdict["confidence"]
+                entry["evidence"] = evidence
+            else:
+                entry["confidence"] = "none"
+                entry["evidence"] = evidence
+                unmapped.append({
+                    "index": index,
+                    "reason": "jal-fit %s: mejor candidato con %d votos "
+                              "(segundo %d); sin base verificable"
+                              % (verdict["class"], verdict["score"],
+                                 verdict["runner_up"]),
+                })
         slots.append(entry)
+
+    # Grade the confidence of every recovered address.
+    for entry in slots:
+        if "load_addr" not in entry:
+            continue
+        entry["evidence"]["caller_check"] = False
+        entry["evidence"]["capture_check"] = False
 
     table = {
         "schema": "armored-core fdat slots v1",
@@ -473,6 +446,25 @@ def cmd_selftest(_args):
     else:
         check("truncated header is rejected", False)
 
+    print("selftest: jal-fit classification")
+    check("no candidate means no-mapeable",
+          classify_slot({"top": [], "strict_base": None, "inside": {}})
+          ["class"] == "no-mapeable")
+    verdict = classify_slot({"top": [(0x8004ADA0, 20), (0x801C4B40, 3)],
+                              "strict_base": 0x8004ADA0,
+                              "inside": {0x8004ADA0: 40}})
+    check("sharp winner is verbatim", verdict["class"] == "verbatim")
+    check("sharp winner keeps its base", verdict["base"] == 0x8004ADA0)
+    verdict = classify_slot({"top": [(0x8004ADA0, 9), (0x801C4B40, 8)],
+                             "strict_base": None,
+                             "inside": {0x8004ADA0: 9}})
+    check("close race is ambiguous", verdict["class"] == "ambiguo")
+    verdict = classify_slot({"top": [(0x801C4B40, 12), (0x8004ADA0, 3)],
+                             "strict_base": None,
+                             "inside": {0x801C4B40: 13}})
+    check("weak but separated winner is low confidence",
+          verdict["class"] == "verbatim" and verdict["confidence"] == "low")
+
     if failures:
         print("selftest FAILED: %s" % ", ".join(failures))
         print("RESULT_AOT_PROFILE=error")
@@ -498,6 +490,8 @@ def build_parser():
                       help="path to the .cue (or .bin) of the disc")
     scan.add_argument("--json", default=None,
                       help="write the raw inventory JSON here")
+    scan.add_argument("--jal-fit", action="store_true",
+                      help="recover each member's load base with the jal fit")
     scan.add_argument("--table", default=None,
                       help="write the RE slot table here "
                            "(aot/re/true-analogs.slots.json)")
