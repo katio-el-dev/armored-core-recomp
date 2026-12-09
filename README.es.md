@@ -113,9 +113,9 @@ gatillos AC6:
 
 Reutiliza `generated-trueanalogs/` y compila en `build-kbm-controls/`. WASD
 mueve, el mouse apunta, LMB dispara, RMB usa el blade, LShift hace boost, R
-cambia de arma y Espacio hace doble boost en combate. El puntero permanece
-dentro de la ventana del juego mientras tenga foco; haga un clic para capturarlo
-para la mirada. No hace falta mando. Véase
+cambia de arma y Espacio hace doble boost y mantiene mientras se sostiene. El
+puntero permanece dentro de la ventana del juego mientras tenga foco; haga un
+clic para capturarlo para la mirada. No hace falta mando. Véase
 [docs/es/KBM_CONTROLS.md](docs/es/KBM_CONTROLS.md).
 
 ## Documentación

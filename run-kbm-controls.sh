@@ -12,9 +12,9 @@ Usage: ./run-kbm-controls.sh [options] [runtime flags...]
   -h, --help         Show this help
 
 Keyboard + mouse profile: WASD moves, mouse aims, LMB fires, RMB uses the
-blade, LShift boosts, R changes weapon, Space double-boosts in combat. The
-first LMB in the game window captures the pointer; Escape releases it. The
-launcher is skipped by default; pass --launcher to show it.
+blade, LShift boosts, R changes weapon, Space double-boosts and holds while
+Space is down. The first LMB in the game window captures the pointer; Escape
+releases it. The launcher is skipped by default; pass --launcher to show it.
 
 Runtime flags passed through:
   --launcher         Force the launcher
@@ -29,12 +29,12 @@ Runtime flags passed through:
 Environment:
   PSX_KBM_MOUSE_SENS, PSX_KBM_MOUSE_TAU_MS, PSX_KBM_MOUSE_INVERT_Y
                      Mouse-look sensitivity, decay and Y inversion.
+  PSX_KBM_MOUSE=0    Disable mouse look and relative capture.
   PSX_KBM_DOUBLE_BOOST=0
                      Disable the Space double-boost macro.
   PSX_KBM_DOUBLE_BOOST_PRESS_FRAMES / _GAP_FRAMES / _HOLD_FRAMES
-                     Double-boost pulse timing (defaults 2 / 2 / 6 frames).
-  PSX_KBM_CONFINE_WINDOW=0
-                     Disable keeping the pointer inside the game window.
+                     Double-boost timing (defaults 2 / 2 / 4 frames). HOLD is
+                     the minimum second press; holding Space keeps Cross down.
 
 See docs/KBM_CONTROLS.md and docs/RUNNING.md for the full table.
 EOF
@@ -81,12 +81,12 @@ LAUNCH_ARGS=(--no-launcher)
 [ "$LAUNCHER" -eq 1 ] && LAUNCH_ARGS=(--launcher)
 echo "Keyboard + mouse: $EXE"
 echo "Disc:             $DISC"
-echo "Mapping:          WASD move, mouse aim, LMB fire, RMB blade, LShift boost, R change weapon, Space double boost."
+echo "Mapping:          WASD move, mouse aim, LMB fire, RMB blade, LShift boost, R change weapon, Space double boost + hold."
 echo "Capture:          first LMB in the game window captures; mouse look is combat-only; Escape releases."
-echo "Window:           pointer confined while the game has focus (PSX_KBM_CONFINE_WINDOW=0 disables)."
+echo "Mouse:            relative capture hides the pointer while captured; click to recapture."
 echo "Patch:            third-party; not distributed. See docs/KBM_CONTROLS.md"
+export PSX_KBM_MOUSE="${PSX_KBM_MOUSE:-1}"
 export PSX_KBM_DOUBLE_BOOST="${PSX_KBM_DOUBLE_BOOST:-1}"
-export PSX_KBM_CONFINE_WINDOW="${PSX_KBM_CONFINE_WINDOW:-1}"
 exec ./Armored_Core_Recompiled \
     --game "$BUILD_DIR/game.toml" \
     --disc "$DISC" \

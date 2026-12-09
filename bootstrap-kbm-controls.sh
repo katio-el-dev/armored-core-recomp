@@ -9,7 +9,7 @@ CONFIG="$ROOT/config/kbm-controls.toml"
 BUILD_DIR="${BUILD_DIR:-$ROOT/build-kbm-controls}"
 GEN_DIR="$ROOT/generated-trueanalogs"
 MODS_DIR="$ROOT/mods/kbm-controls"
-EXTRA_SOURCES="$ROOT/src/ac6_controls.c;$ROOT/src/mouse_look.c"
+EXTRA_SOURCES="$ROOT/src/ac6_controls.c"
 KEYBINDS="$ROOT/config/kbm-keybinds.ini"
 JOBS="${JOBS:-$( (nproc 2>/dev/null || echo 6) )}"
 [ "$JOBS" -gt 6 ] && JOBS=6
@@ -31,8 +31,8 @@ Usage: ./bootstrap-kbm-controls.sh --disc <patched cue> [options]
   -h, --help        Show this help
 
 The KBM profile reuses generated-trueanalogs/ (same patched EXE) and adds
-the local.ac6-controls and local.kbm-controls.mouse plugins. The patch and the
-patched disc/EXE are third-party and are not distributed with this repository.
+the local.ac6-controls plugin (AC6 triggers plus KBM mouse look). The patch and
+the patched disc/EXE are third-party and are not distributed with this repository.
 EOF
 }
 
@@ -80,8 +80,6 @@ command -v python3 >/dev/null || { echo "error: python3 not found." >&2; exit 2;
     echo "error: KBM controls manifest not found under $MODS_DIR" >&2; exit 2; }
 [ -f "$ROOT/src/ac6_controls.c" ] || {
     echo "error: AC6 plugin source not found: $ROOT/src/ac6_controls.c" >&2; exit 2; }
-[ -f "$ROOT/src/mouse_look.c" ] || {
-    echo "error: mouse look source not found: $ROOT/src/mouse_look.c" >&2; exit 2; }
 [ -f "$KEYBINDS" ] || { echo "error: keybinds template not found: $KEYBINDS" >&2; exit 2; }
 
 if [ ! -f "$ROOT/psxrecomp/psxrecomp_cli.py" ] || [ ! -f "$ROOT/recomp-ui/recomp_ui.cmake" ]; then

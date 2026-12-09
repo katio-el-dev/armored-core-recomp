@@ -3,7 +3,7 @@ id = "local.kbm-controls"
 version = "1.0.0"
 name = "Keyboard and mouse controls"
 author = "armored-core-recomp contributors"
-description = "WASD movement, relative mouse aiming, LMB fire, RMB blade, LShift boost, R change weapon, Space double boost; combat only."
+description = "WASD movement, relative mouse aiming, LMB fire, RMB blade, LShift boost, R change weapon, Space double boost + hold; combat only."
 license = "MIT"
 resolver = "declarative"
 save_compatibility = "shared"
@@ -21,14 +21,3 @@ default_enabled = true
 [[plugin]]
 feature = "ac6-triggers"
 id = "local.ac6-controls.pad"
-
-[[feature]]
-id = "kbm-mouse"
-name = "Mouse look"
-description = "Relative mouse aiming on the right stick; combat only."
-group = "Controls"
-default_enabled = true
-
-[[plugin]]
-feature = "kbm-mouse"
-id = "local.kbm-controls.mouse"
