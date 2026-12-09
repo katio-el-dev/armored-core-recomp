@@ -130,26 +130,28 @@ The KBM launcher exports `PSX_KBM_DOUBLE_BOOST=1`; the AC6 plugin watches the
 virtual L3 input in combat. Space is bound twice in `keybinds.ini`: `cross`
 keeps menu confirm, `l3` is the macro input.
 
-In combat, a Space press emits two Cross pulses. Defaults are a 30 ms first
-press, a 30 ms gap and a 120 ms second press; the second press is deliberately
-longer so the game has time to register the flight/float transition. The direct
-Cross from the same key is suppressed. Release and press again for another
-double boost; holding Space does not repeat it. In menus the plugin is inactive,
-so Space keeps its Cross binding and confirms.
+In combat, a Space press emits two Cross pulses. Defaults are a 2-frame first
+press, a 2-frame gap and a 6-frame second press (60 Hz); the macro advances once
+per guest VBlank, so it is frame-exact instead of host-clock dependent. The
+second press is deliberately longer so the game has time to register the
+flight/float transition. The direct Cross from the same key is suppressed.
+Release and press again for another double boost; holding Space does not repeat
+it. In menus the plugin is inactive, so Space keeps its Cross binding and
+confirms.
 
-The timing is configurable:
+The timing is configurable in guest frames:
 
 | Variable | Default | Meaning |
 |---|---|---|
-| `PSX_KBM_DOUBLE_BOOST_PRESS_MS` | `30` | First Cross press |
-| `PSX_KBM_DOUBLE_BOOST_GAP_MS` | `30` | Release between the two presses |
-| `PSX_KBM_DOUBLE_BOOST_HOLD_MS` | `120` | Second Cross press |
+| `PSX_KBM_DOUBLE_BOOST_PRESS_FRAMES` | `2` | First Cross press |
+| `PSX_KBM_DOUBLE_BOOST_GAP_FRAMES` | `2` | Release between the two presses |
+| `PSX_KBM_DOUBLE_BOOST_HOLD_FRAMES` | `6` | Second Cross press |
 | `PSX_KBM_DOUBLE_BOOST` | `1` | `0` disables the macro |
 
 Example:
 
 ```sh
-PSX_KBM_DOUBLE_BOOST_GAP_MS=20 PSX_KBM_DOUBLE_BOOST_HOLD_MS=180 ./run-kbm-controls.sh
+PSX_KBM_DOUBLE_BOOST_HOLD_FRAMES=10 ./run-kbm-controls.sh
 ```
 
 To remap it, change `l3`; keep `cross` on the same key if you want menu confirm
@@ -226,11 +228,12 @@ game RAM.
 
 `src/ac6_controls.c` reads `PSX_KBM_DOUBLE_BOOST` at activation; the KBM run
 script exports it as `1`, and the AC6 profile leaves it unset. In combat, a
-press of the virtual L3 input is converted into two Cross pulses:
+press of the virtual L3 input requests a macro that is advanced once per guest
+VBlank and emits two Cross pulses:
 
-- first press: `PSX_KBM_DOUBLE_BOOST_PRESS_MS` (default 30 ms)
-- gap: `PSX_KBM_DOUBLE_BOOST_GAP_MS` (default 30 ms)
-- second press: `PSX_KBM_DOUBLE_BOOST_HOLD_MS` (default 120 ms)
+- first press: `PSX_KBM_DOUBLE_BOOST_PRESS_FRAMES` (default 2 frames)
+- gap: `PSX_KBM_DOUBLE_BOOST_GAP_FRAMES` (default 2 frames)
+- second press: `PSX_KBM_DOUBLE_BOOST_HOLD_FRAMES` (default 6 frames)
 - then released
 
 The direct Cross bit from the same key is suppressed, so Space does not also

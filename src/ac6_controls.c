@@ -26,7 +26,6 @@
  */
 
 #include "mod_plugins.h"
-#include "psx_sdl.h"
 
 #include <stdint.h>
 #include <stdio.h>
@@ -55,36 +54,31 @@
 static int s_lt_held;
 static int s_rt_held;
 /* Optional KBM double boost: L3 is a virtual macro input, enabled by the KBM
- * launcher through PSX_KBM_DOUBLE_BOOST. The AC6 profile leaves it unset. */
+ * launcher through PSX_KBM_DOUBLE_BOOST. The AC6 profile leaves it unset.
+ * The pulse is advanced once per guest VBlank so the game sees exact frames,
+ * independent of host scheduling. */
 static int s_db_enabled;
 static int s_db_l3_prev;
+static int s_db_request;
 static int s_db_active;
-static uint64_t s_db_start_ns;
-static uint64_t s_db_press_ns = 30ull * 1000000ull;
-static uint64_t s_db_gap_ns = 30ull * 1000000ull;
-static uint64_t s_db_hold_ns = 120ull * 1000000ull;
+static int s_db_frame;
+static int s_db_cross;
+static int s_db_press_frames = 2;
+static int s_db_gap_frames = 2;
+static int s_db_hold_frames = 6;
 
-static uint64_t now_ns(void)
-{
-#if defined(PSX_SDL3)
-    return SDL_GetTicksNS();
-#else
-    return (uint64_t)SDL_GetTicks() * 1000000ull;
-#endif
-}
-
-static uint64_t env_ms(const char *name, uint64_t fallback)
+static int env_frames(const char *name, int fallback)
 {
     const char *value = getenv(name);
     char *end = NULL;
-    unsigned long parsed;
+    long parsed;
 
     if (!value || !*value) return fallback;
-    parsed = strtoul(value, &end, 10);
+    parsed = strtol(value, &end, 10);
     if (end == value) return fallback;
-    if (parsed < 10) parsed = 10;
-    if (parsed > 500) parsed = 500;
-    return (uint64_t)parsed;
+    if (parsed < 1) parsed = 1;
+    if (parsed > 30) parsed = 30;
+    return (int)parsed;
 }
 
 static int combat_active(void)
@@ -120,7 +114,9 @@ static int ac6_transform(const PSXModPadFrame *frame, PSXModPadOutput *out)
     s_db_l3_prev = l3;
 
     if (!combat_active()) {  /* menu/demo: stock pad */
+        s_db_request = 0;
         s_db_active = 0;
+        s_db_cross = 0;
         return 0;
     }
 
@@ -131,35 +127,16 @@ static int ac6_transform(const PSXModPadFrame *frame, PSXModPadOutput *out)
     const int lt_down = held(lt, &s_lt_held);
     const int rt_down = held(rt, &s_rt_held);
 
-    /* Double boost: a press of the virtual L3 input emits two Cross pulses.
-     * The direct Cross bit from the same key is suppressed; LShift/L2 can
-     * still override the release phase below. Defaults: 30 ms first press,
-     * 30 ms gap, 120 ms second press. Tune with PSX_KBM_DOUBLE_BOOST_PRESS_MS,
-     * _GAP_MS and _HOLD_MS. Holding the key after the macro does not repeat
+    /* Double boost: a press of the virtual L3 input requests a macro that is
+     * advanced once per guest VBlank (see ac6_vblank). The direct Cross bit
+     * from the same key is suppressed; LShift/L2 can still override the
+     * release phase below. Holding the key after the macro does not repeat
      * it; release and press again to fire a new double boost. */
     if (s_db_enabled) {
-        int db_cross = 0;
-        if (l3_edge) {
-            s_db_active = 1;
-            s_db_start_ns = now_ns();
-        }
-        if (s_db_active) {
-            const uint64_t elapsed = now_ns() - s_db_start_ns;
-            const uint64_t second = s_db_press_ns + s_db_gap_ns;
-            if (elapsed < s_db_press_ns) {
-                db_cross = 1;
-            } else if (elapsed < second) {
-                db_cross = 0;
-            } else if (elapsed < second + s_db_hold_ns) {
-                db_cross = 1;
-            } else {
-                s_db_active = 0;
-                db_cross = 0;
-            }
-        }
-        if (s_db_active || l3) {
+        if (l3_edge) s_db_request = 1;
+        if (s_db_request || s_db_active || l3) {
             out->buttons |= PAD_CROSS | PAD_L3;
-            if (db_cross) out->buttons &= ~PAD_CROSS;
+            if (s_db_active && s_db_cross) out->buttons &= ~PAD_CROSS;
         }
     }
 
@@ -182,6 +159,37 @@ static int ac6_transform(const PSXModPadFrame *frame, PSXModPadOutput *out)
     return 1;
 }
 
+static void ac6_vblank(void)
+{
+    if (!s_db_enabled) return;
+    if (!combat_active()) {
+        s_db_request = 0;
+        s_db_active = 0;
+        s_db_cross = 0;
+        return;
+    }
+    if (s_db_request) {
+        s_db_request = 0;
+        s_db_active = 1;
+        s_db_frame = 0;
+        s_db_cross = 0;
+    }
+    if (!s_db_active) return;
+
+    if (s_db_frame < s_db_press_frames) {
+        s_db_cross = 1;
+    } else if (s_db_frame < s_db_press_frames + s_db_gap_frames) {
+        s_db_cross = 0;
+    } else if (s_db_frame <
+               s_db_press_frames + s_db_gap_frames + s_db_hold_frames) {
+        s_db_cross = 1;
+    } else {
+        s_db_cross = 0;
+        s_db_active = 0;
+    }
+    s_db_frame++;
+}
+
 static void ac6_activate(void)
 {
     PSXModPadTransform transform;
@@ -189,10 +197,13 @@ static void ac6_activate(void)
 
     s_db_enabled = db && *db && strcmp(db, "0") != 0;
     s_db_l3_prev = 0;
+    s_db_request = 0;
     s_db_active = 0;
-    s_db_press_ns = env_ms("PSX_KBM_DOUBLE_BOOST_PRESS_MS", 30) * 1000000ull;
-    s_db_gap_ns = env_ms("PSX_KBM_DOUBLE_BOOST_GAP_MS", 30) * 1000000ull;
-    s_db_hold_ns = env_ms("PSX_KBM_DOUBLE_BOOST_HOLD_MS", 120) * 1000000ull;
+    s_db_frame = 0;
+    s_db_cross = 0;
+    s_db_press_frames = env_frames("PSX_KBM_DOUBLE_BOOST_PRESS_FRAMES", 2);
+    s_db_gap_frames = env_frames("PSX_KBM_DOUBLE_BOOST_GAP_FRAMES", 2);
+    s_db_hold_frames = env_frames("PSX_KBM_DOUBLE_BOOST_HOLD_FRAMES", 6);
 
     memset(&transform, 0, sizeof transform);
     transform.struct_size = sizeof transform;
@@ -209,10 +220,8 @@ static void ac6_activate(void)
     if (s_db_enabled)
         fprintf(stdout,
                 "psxrecomp: KBM double boost active "
-                "(L3 -> Cross x2; press/gap/hold = %llu/%llu/%llu ms)\n",
-                (unsigned long long)(s_db_press_ns / 1000000ull),
-                (unsigned long long)(s_db_gap_ns / 1000000ull),
-                (unsigned long long)(s_db_hold_ns / 1000000ull));
+                "(L3 -> Cross x2; press/gap/hold = %d/%d/%d frames)\n",
+                s_db_press_frames, s_db_gap_frames, s_db_hold_frames);
     fflush(stdout);
 }
 
@@ -220,4 +229,6 @@ PSX_MOD_CONSTRUCTOR(register_ac6_controls)
 {
     (void)psx_mod_register_activation_plugin(
         "local.ac6-controls.pad", ac6_activate);
+    (void)psx_mod_register_vblank_plugin(
+        "local.ac6-controls.pad", ac6_vblank);
 }

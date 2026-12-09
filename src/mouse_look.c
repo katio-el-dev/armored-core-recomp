@@ -70,12 +70,13 @@ static void confine_clear(void)
     s_confine_active = 0;
 }
 
-static void confine_window(void)
+static void confine_window(int force)
 {
 #if defined(PSX_SDL3)
     SDL_Window *win;
     SDL_Rect rect;
     int w = 0, h = 0;
+    int changed;
 
     if (!s_confine_enabled) return;
 
@@ -89,9 +90,9 @@ static void confine_window(void)
         confine_clear();
         return;
     }
-    if (win == s_confine_win && w == s_confine_w && h == s_confine_h &&
-        s_confine_active)
-        return;
+    changed = win != s_confine_win || w != s_confine_w || h != s_confine_h ||
+              !s_confine_active;
+    if (!force && !changed) return;
 
     rect.x = 0;
     rect.y = 0;
@@ -112,9 +113,12 @@ static void confine_window(void)
     s_confine_w = w;
     s_confine_h = h;
     s_confine_active = 1;
-    fprintf(stdout, "psxrecomp: KBM mouse: window confinement active (%dx%d)\n",
-            w, h);
-    fflush(stdout);
+    if (changed) {
+        fprintf(stdout,
+                "psxrecomp: KBM mouse: window confinement active (%dx%d)\n",
+                w, h);
+        fflush(stdout);
+    }
 #endif
 }
 
@@ -134,7 +138,7 @@ static int mouse_eligible(uint32_t native_buttons)
      * the game window has focus; allow capture anywhere so a click can start
      * relative look. Look output is gated separately by combat_active() in the
      * event/sample callbacks; menus stay neutral. */
-    confine_window();
+    confine_window(1);
     return 1;
 }
 
@@ -153,6 +157,7 @@ static void mouse_event(const PSXModMouseEvent *event)
     case PSX_MOD_MOUSE_RESET:
     case PSX_MOD_MOUSE_ACQUIRED:
         mouse_reset();
+        confine_window(1);
         break;
     case PSX_MOD_MOUSE_MOTION:
         if (!combat_active()) {
@@ -184,6 +189,8 @@ static void mouse_sample(uint64_t now_ns, PSXModMouseOutput *output)
     int rx, ry;
 
     if (!output) return;
+
+    confine_window(1);
 
     if (!combat_active()) {
         mouse_reset();

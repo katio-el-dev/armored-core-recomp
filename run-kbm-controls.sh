@@ -31,8 +31,8 @@ Environment:
                      Mouse-look sensitivity, decay and Y inversion.
   PSX_KBM_DOUBLE_BOOST=0
                      Disable the Space double-boost macro.
-  PSX_KBM_DOUBLE_BOOST_PRESS_MS / _GAP_MS / _HOLD_MS
-                     Double-boost pulse timing (defaults 30 / 30 / 120 ms).
+  PSX_KBM_DOUBLE_BOOST_PRESS_FRAMES / _GAP_FRAMES / _HOLD_FRAMES
+                     Double-boost pulse timing (defaults 2 / 2 / 6 frames).
   PSX_KBM_CONFINE_WINDOW=0
                      Disable keeping the pointer inside the game window.
 

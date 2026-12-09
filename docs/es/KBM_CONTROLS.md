@@ -135,25 +135,27 @@ entrada virtual L3 en combate. Espacio está enlazado dos veces en
 macro.
 
 En combate, una pulsación de Espacio emite dos pulsos de Cross. Por defecto:
-30 ms de primer pulso, 30 ms de separación y 120 ms de segundo pulso; el segundo
-es más largo para que el juego tenga tiempo de registrar el vuelo/flotación. El
-Cross directo de la misma tecla se suprime. Suelte y vuelva a pulsar para otro
-doble boost; mantener Espacio no lo repite. En menús el plugin está inactivo,
-así que Espacio conserva su binding Cross y confirma.
+2 frames de primer pulso, 2 frames de separación y 6 frames de segundo pulso
+(60 Hz); el macro avanza una vez por VBlank del guest, así que es exacto en
+frames y no depende del reloj del host. El segundo pulso es más largo para que
+el juego tenga tiempo de registrar el vuelo/flotación. El Cross directo de la
+misma tecla se suprime. Suelte y vuelva a pulsar para otro doble boost;
+mantener Espacio no lo repite. En menús el plugin está inactivo, así que Espacio
+conserva su binding Cross y confirma.
 
-El timing es configurable:
+El timing es configurable en frames del guest:
 
 | Variable | Valor por defecto | Significado |
 |---|---|---|
-| `PSX_KBM_DOUBLE_BOOST_PRESS_MS` | `30` | Primer pulso de Cross |
-| `PSX_KBM_DOUBLE_BOOST_GAP_MS` | `30` | Separación entre los dos pulsos |
-| `PSX_KBM_DOUBLE_BOOST_HOLD_MS` | `120` | Segundo pulso de Cross |
+| `PSX_KBM_DOUBLE_BOOST_PRESS_FRAMES` | `2` | Primer pulso de Cross |
+| `PSX_KBM_DOUBLE_BOOST_GAP_FRAMES` | `2` | Separación entre los dos pulsos |
+| `PSX_KBM_DOUBLE_BOOST_HOLD_FRAMES` | `6` | Segundo pulso de Cross |
 | `PSX_KBM_DOUBLE_BOOST` | `1` | `0` desactiva el macro |
 
 Ejemplo:
 
 ```sh
-PSX_KBM_DOUBLE_BOOST_GAP_MS=20 PSX_KBM_DOUBLE_BOOST_HOLD_MS=180 ./run-kbm-controls.sh
+PSX_KBM_DOUBLE_BOOST_HOLD_FRAMES=10 ./run-kbm-controls.sh
 ```
 
 Para remapearlo, cambie `l3`; mantenga `cross` en la misma tecla si quiere que
@@ -234,11 +236,12 @@ nunca escribe RAM del juego.
 
 `src/ac6_controls.c` lee `PSX_KBM_DOUBLE_BOOST` al activarse; el script de
 lanzamiento KBM lo exporta como `1`, y el perfil AC6 no lo define. En combate,
-una pulsación de la entrada virtual L3 se convierte en dos pulsos de Cross:
+una pulsación de la entrada virtual L3 pide un macro que avanza una vez por
+VBlank del guest y emite dos pulsos de Cross:
 
-- primer pulso: `PSX_KBM_DOUBLE_BOOST_PRESS_MS` (30 ms por defecto)
-- separación: `PSX_KBM_DOUBLE_BOOST_GAP_MS` (30 ms por defecto)
-- segundo pulso: `PSX_KBM_DOUBLE_BOOST_HOLD_MS` (120 ms por defecto)
+- primer pulso: `PSX_KBM_DOUBLE_BOOST_PRESS_FRAMES` (2 frames por defecto)
+- separación: `PSX_KBM_DOUBLE_BOOST_GAP_FRAMES` (2 frames por defecto)
+- segundo pulso: `PSX_KBM_DOUBLE_BOOST_HOLD_FRAMES` (6 frames por defecto)
 - después: liberado
 
 El Cross directo de la misma tecla se suprime, así que Espacio no envía además
