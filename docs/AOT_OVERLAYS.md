@@ -486,10 +486,8 @@ execution correct.
 
 ### 7.6 Limits and what is still open
 
-- The **mission-window acceptance (> 90 % not interpreted)** is phase E
-  (PM-2/PM-5): it needs the mission script, the 60 s `phase_profile` window
-  and the A/B baseline. It is **not** measured by the boot-and-intro smoke
-  test above.
+- The **mission-window acceptance (> 90 % not interpreted)** was measured in
+  phase E; see §7.7. It is met.
 - 12 of 62 members stay interpreted (2.3 % of the code-bearing payload).
 - The `0x801C4B40` window is runtime-derived; the CRC guard makes a wrong
   address fail safe, but it is not proven stable across runs.
@@ -498,6 +496,38 @@ execution correct.
 - The stock disc and the AC6 profile have no AOT at all: the FDAT table
   describes the patched True Analogs disc, and any other disc is *not
   applicable* (exit 3).
+
+### 7.7 Mission window (phase E, PM-2)
+
+Measured on 2026-12-09 with the KBM/True Analogs build (`REFERENCE`, headless,
+debug server) on the patched disc (`sha1 40e3843a…`). The driver enters
+`Scenario Mode → NEW GAME → Raven test` with a fresh memory card and waits for
+the player-poll signature `e8ffbd27` at `0x80079524`. The window is
+`phase_profile window=60`, queried 65 s after the signature appeared; the
+mission counter `0x801A5DC4` advanced and the signature was still present at
+the end, so the whole window is an active mission.
+
+| Metric (60 s window) | Static build | Baseline (`PSX_AOT_STATIC=OFF`) |
+|---|---|---|
+| `phase_profile` static | 33.77 % | 16.09 % |
+| `phase_profile` interpreted | **1.29 %** | **33.73 %** |
+| `phase_profile` GPU | 60.62 % | 47.88 % |
+| static / (static + interpreted) | **96.3 %** | 32.3 % |
+| statically dispatched FDAT calls | **24,907,591** | 0 |
+| interpreted overlay hits | 166,452 | 11,591,909 |
+| whole-run `native_share` | 81.52 % | 57.28 % |
+| `interp_unsupported` / `break_guest_vector` | 0 / 0 | 0 / 0 |
+
+`overlay_static_entries` confirms the split: 16,118 entries in
+`0x8004ADA0..0x80090DA0` (24.9 M hits) and 8,493 in
+`0x801C4B40..0x80200000` (46.7 k hits), with **0** entries in the main-EXE
+range `0x80011000..0x8003A000`. The baseline answers
+`no static overlay dispatcher linked (GAME_OVERLAY_STATIC_C unset)`.
+
+The acceptance target is met: **96.3 % of guest CPU time in the mission
+window runs statically**, with the same disc, card and input sequence and only
+`PSX_AOT_STATIC` changed. The 12 unmapped members stay interpreted; they
+account for the residual 1.29 %.
 
 ---
 
