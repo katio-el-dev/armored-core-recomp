@@ -529,6 +529,44 @@ window runs statically**, with the same disc, card and input sequence and only
 `PSX_AOT_STATIC` changed. The 12 unmapped members stay interpreted; they
 account for the residual 1.29 %.
 
+### 7.8 Runtime captures (phase F)
+
+The mission window covered the FDAT members that fit the slot table, but the
+**save menu loads an image that matches no disc slot**. On 2026-12-09 that menu
+ran the `0x80068848..0x80068890` loop at 79.7 % interpreted (474 M
+instructions, 17–32 fps). The runtime capture store (schema v3) already records
+the pages the guest executes, so `build_fdat_static.py` accepts
+`--runtime-captures <store>` and merges those overlay pages into the static
+build:
+
+- pages below `0x8003A000` (main EXE, kernel) are ignored;
+- exact duplicates and byte-identical sub-ranges of a mapped FDAT member are
+  dropped;
+- a page with the same `(address, size)` but different bytes becomes another
+  variant of that band, which the static compiler keys by
+  `(address, crc32)`.
+
+The KBM/TA bootstraps pass `build-<profile>/overlay_captures.json` when it
+exists, so a session's captures are folded into the next rebuild. Measured on
+the 62-image build (50 FDAT + 12 runtime):
+
+| Metric | Value |
+|---|---|
+| static images / shards | 62 / **62 OK, 0 failed** (13.7 s) |
+| generated C | 338 MB, dispatcher 19 MB |
+| linked binary | 66 MB |
+| registered static entries | 29,100 (24,611 FDAT + 4,489 runtime) |
+| dispatcher variants | 62 |
+| whole-session `native_share` | **98.42 %** (was 89.49 %) |
+| whole-session interpreted | **1.58 %** (was 10.51 %) |
+| interpreted overlay hits | **1.12 M** (was 15.27 M) |
+| `interp_unsupported` / `break_guest_vector` | 0 / 0 |
+
+The 12 unmapped FDAT members and any image the player has not exercised yet
+remain interpreted until a session captures them. A runtime capture comes from
+the player's own disc session; it lives under the gitignored build directory
+and the receipt records only addresses, sizes and hashes.
+
 ---
 
 ## 8. Related documents

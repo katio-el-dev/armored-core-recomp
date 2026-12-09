@@ -541,6 +541,46 @@ de misión se ejecuta de forma estática**, con el mismo disco, tarjeta y
 secuencia de entrada, y solo `PSX_AOT_STATIC` cambiado. Los 12 miembros no
 mapeados siguen interpretados; explican el 1,29 % residual.
 
+### 7.8 Captures runtime (fase F)
+
+La ventana de misión cubrió los miembros FDAT que encajan en la tabla de
+slots, pero el **menú de guardado carga una imagen que no coincide con ningún
+slot del disco**. El 2026-12-09 ese menú ejecutó el bucle
+`0x80068848..0x80068890` al 79,7 % interpretado (474 M instrucciones,
+17–32 fps). El capture store del runtime (schema v3) ya registra las páginas
+que el guest ejecuta, así que `build_fdat_static.py` acepta
+`--runtime-captures <store>` y fusiona esas páginas de overlay con el build
+static:
+
+- las páginas por debajo de `0x8003A000` (EXE principal, kernel) se ignoran;
+- los duplicados exactos y los sub-rangos byte a byte de un miembro FDAT
+  mapeado se descartan;
+- una página con el mismo `(dirección, tamaño)` pero bytes distintos se
+  convierte en otra variante de esa banda, que el compilador static indexa por
+  `(dirección, crc32)`.
+
+Los bootstraps KBM/TA pasan `build-<perfil>/overlay_captures.json` cuando
+existe, de modo que las capturas de una sesión entran en el siguiente rebuild.
+Medido con el build de 62 imágenes (50 FDAT + 12 runtime):
+
+| Métrica | Valor |
+|---|---|
+| imágenes / shards static | 62 / **62 OK, 0 fallos** (13,7 s) |
+| C generado | 338 MB, dispatcher 19 MB |
+| binario enlazado | 66 MB |
+| entradas static registradas | 29.100 (24.611 FDAT + 4.489 runtime) |
+| variantes del dispatcher | 62 |
+| `native_share` de la sesión completa | **98,42 %** (antes 89,49 %) |
+| interpretado de la sesión completa | **1,58 %** (antes 10,51 %) |
+| hits de overlay interpretados | **1,12 M** (antes 15,27 M) |
+| `interp_unsupported` / `break_guest_vector` | 0 / 0 |
+
+Los 12 miembros FDAT no mapeados y cualquier imagen que el jugador aún no haya
+ejercitado siguen interpretados hasta que una sesión los capture. Un capture
+runtime procede de la sesión del propio disco del jugador; vive bajo el
+directorio de build ignorado por git y el receipt solo registra direcciones,
+tamaños y hashes.
+
 ---
 
 ## 8. Documentos relacionados
