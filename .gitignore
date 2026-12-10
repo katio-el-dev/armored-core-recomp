@@ -44,6 +44,9 @@ psx_crash.txt
 psx_screenshot.bmp
 starvation_dump.jsonl
 
+# FlowForge feature workspace (local)
+/.ai-work/
+
 # Editor / tooling
 .DS_Store
 __pycache__/
