@@ -526,8 +526,8 @@ range `0x80011000..0x8003A000`. The baseline answers
 
 The acceptance target is met: **96.3 % of guest CPU time in the mission
 window runs statically**, with the same disc, card and input sequence and only
-`PSX_AOT_STATIC` changed. The 12 unmapped members stay interpreted; they
-account for the residual 1.29 %.
+`PSX_AOT_STATIC` changed. The 12 unmapped members stay interpreted; the
+merged-capture measurement in §7.9 shows they are not the main residual.
 
 ### 7.8 Runtime captures (phase F)
 
@@ -568,6 +568,64 @@ the player's own disc session; it lives under the gitignored build directory
 and the receipt records only addresses, sizes and hashes.
 
 ---
+
+### 7.9 Merged captures and whole-session measurement (2026-12-10)
+
+The 2026-12-09 build used the twelve runtime images of the save-menu session.
+A later session (garage, save load, `Eliminate Squatters` mission and ranking)
+produced more overlay pages. The capture histories (`overlay_captures.json.d/`)
+still held every earlier snapshot, so they were merged and deduplicated by
+`(load address, size, bytes)`:
+
+| Step | Result |
+|---|---|
+| Raw records across `overlay_captures.json` and its history | 63 |
+| Overlay images after the runtime floor and dedupe | **44** |
+| FDAT images | 50 |
+| Dispatcher variants | **94** |
+| Static output files | 99 |
+| Linked binary | **78 MB** |
+
+Measured on the same KBM/True Analogs build and disc:
+
+| Metric (whole session) | Before (62 variants) | After (94 variants) |
+|---|---|---|
+| `native_share` | 98.42 % | **99.962 %** |
+| interpreted | 1.58 % | **0.0375 %** |
+| interpreter instructions | ~1.02 B | **2.81 M** |
+| interpreted overlay hits | 1.12 M | **4,555** |
+| registered static entries | 29,100 | **31,262** |
+| `interp_unsupported` / `break_guest_vector` | 0 / 0 | 0 / 0 |
+
+In a 10 s active-mission window the CPU split was 4,300 static / 121
+interpreted samples — **97.26 %** static — and the save-menu loop
+`0x80068848` is now static (14.9 M hits in the window). The earlier 96.3 %
+mission-window figure was measured with the 62-variant build; the new build
+adds the garage/menu images that were still interpreted then.
+
+The 12 unmapped FDAT members did **not** appear in the interpreted profile of
+this session (boot, title, garage, save load, mission, ranking). The residual
+is almost entirely BIOS/kernel and EXE text plus a few low-count overlay
+variants; it is not the 12-member payload. They remain excluded from the
+static build and are documented as unused/unobserved for this disc, not as a
+blocker.
+
+Reproduce the merged build:
+
+```sh
+python3 tools/build_fdat_static.py build \
+  --disc "disc/trueanalogs/Armored Core (USA) [TrueAnalogs].cue" \
+  --game-toml config/kbm-controls.toml \
+  --out-dir generated-trueanalogs \
+  --cache-dir .cache/aot-static \
+  --runtime-captures .cache/aot-static/runtime-captures-merged.json \
+  --jobs 6
+```
+
+The merged store is built from the gitignored `build-*/overlay_captures.json`
+and `build-*/overlay_captures.json.d/*.json` snapshots; it is local, like the
+captures themselves. The bootstrap uses `build-<profile>/overlay_captures.json`,
+so copy the merged store there (or pass it to the generator) before rebuilding.
 
 ## 8. Related documents
 

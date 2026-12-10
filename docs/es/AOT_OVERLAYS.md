@@ -539,7 +539,8 @@ EXE principal `0x80011000..0x8003A000`. El baseline responde
 La aceptación se cumple: **el 96,3 % del tiempo de CPU de guest en la ventana
 de misión se ejecuta de forma estática**, con el mismo disco, tarjeta y
 secuencia de entrada, y solo `PSX_AOT_STATIC` cambiado. Los 12 miembros no
-mapeados siguen interpretados; explican el 1,29 % residual.
+mapeados siguen interpretados; la medición con captures consolidadas de §7.9
+muestra que no son el residual principal.
 
 ### 7.8 Captures runtime (fase F)
 
@@ -582,6 +583,67 @@ directorio de build ignorado por git y el receipt solo registra direcciones,
 tamaños y hashes.
 
 ---
+
+### 7.9 Captures consolidadas y medición de sesión completa (2026-12-10)
+
+El build del 2026-12-09 usó las doce imágenes runtime de la sesión del menú de
+guardado. Una sesión posterior (garaje, carga de partida, misión
+`Eliminate Squatters` y ranking) produjo más páginas de overlay. El historial
+de capturas (`overlay_captures.json.d/`) conservaba todos los snapshots
+anteriores, así que se fusionaron y deduplicaron por
+`(dirección de carga, tamaño, bytes)`:
+
+| Paso | Resultado |
+|---|---|
+| Registros crudos entre `overlay_captures.json` y su historial | 63 |
+| Imágenes de overlay tras el filtro de runtime y el dedupe | **44** |
+| Imágenes FDAT | 50 |
+| Variantes del dispatcher | **94** |
+| Ficheros de salida static | 99 |
+| Binario enlazado | **78 MB** |
+
+Medido con el mismo build KBM/True Analogs y el mismo disco:
+
+| Métrica (sesión completa) | Antes (62 variantes) | Después (94 variantes) |
+|---|---|---|
+| `native_share` | 98,42 % | **99,962 %** |
+| interpretado | 1,58 % | **0,0375 %** |
+| instrucciones interpretadas | ~1,02 B | **2,81 M** |
+| hits de overlay interpretados | 1,12 M | **4.555** |
+| entradas static registradas | 29.100 | **31.262** |
+| `interp_unsupported` / `break_guest_vector` | 0 / 0 | 0 / 0 |
+
+En una ventana de misión activa de 10 s el reparto de CPU fue 4.300 muestras
+static / 121 interpretadas — **97,26 %** static — y el bucle del menú de
+guardado `0x80068848` ya es static (14,9 M hits en la ventana). El 96,3 %
+anterior de la ventana de misión se midió con el build de 62 variantes; el
+nuevo build añade las imágenes de garaje/menú que entonces seguían
+interpretadas.
+
+Los 12 miembros FDAT no mapeados **no** aparecieron en el perfil interpretado
+de esta sesión (boot, título, garaje, carga, misión y ranking). El residual es
+casi todo BIOS/kernel y texto del EXE, más unas pocas variantes de overlay con
+pocos hits; no es el payload de los 12 miembros. Siguen excluidos del build
+static y quedan documentados como no observados para este disco, no como un
+bloqueante.
+
+Reproducir el build consolidado:
+
+```sh
+python3 tools/build_fdat_static.py build \
+  --disc "disc/trueanalogs/Armored Core (USA) [TrueAnalogs].cue" \
+  --game-toml config/kbm-controls.toml \
+  --out-dir generated-trueanalogs \
+  --cache-dir .cache/aot-static \
+  --runtime-captures .cache/aot-static/runtime-captures-merged.json \
+  --jobs 6
+```
+
+El store consolidado se construye desde los snapshots gitignored
+`build-*/overlay_captures.json` y `build-*/overlay_captures.json.d/*.json`;
+es local, igual que las capturas. El bootstrap usa
+`build-<perfil>/overlay_captures.json`, así que copia allí el store consolidado
+(o pásalo al generador) antes de reconstruir.
 
 ## 8. Documentos relacionados
 
