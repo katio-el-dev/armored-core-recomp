@@ -603,10 +603,12 @@ interpreted samples — **97.26 %** static — and the save-menu loop
 mission-window figure was measured with the 62-variant build; the new build
 adds the garage/menu images that were still interpreted then.
 
-The 12 unmapped FDAT members did **not** appear in the interpreted profile of
-this session (boot, title, garage, save load, mission, ranking). The residual
-is almost entirely BIOS/kernel and EXE text plus a few low-count overlay
-variants; it is not the 12-member payload. They remain excluded from the
+The 12 unmapped FDAT members did **not** appear among the hot interpreted
+addresses of this session (boot, title, garage, save load, mission, ranking).
+The overlay residual is 47 addresses and 4,555 hits, and none of the hot ones
+falls in the `0x801C4B40` window. The residual is almost entirely BIOS/kernel
+and EXE text plus a few low-count overlay variants; it is not the 12-member
+payload. They remain excluded from the
 static build and are documented as unused/unobserved for this disc, not as a
 blocker.
 

@@ -620,10 +620,12 @@ anterior de la ventana de misión se midió con el build de 62 variantes; el
 nuevo build añade las imágenes de garaje/menú que entonces seguían
 interpretadas.
 
-Los 12 miembros FDAT no mapeados **no** aparecieron en el perfil interpretado
-de esta sesión (boot, título, garaje, carga, misión y ranking). El residual es
-casi todo BIOS/kernel y texto del EXE, más unas pocas variantes de overlay con
-pocos hits; no es el payload de los 12 miembros. Siguen excluidos del build
+Los 12 miembros FDAT no mapeados **no** aparecieron entre las direcciones
+interpretadas calientes de esta sesión (boot, título, garaje, carga, misión y
+ranking). El residual de overlay son 47 direcciones y 4.555 hits, y ninguna de
+las calientes cae en la ventana `0x801C4B40`. El residual es casi todo
+BIOS/kernel y texto del EXE, más unas pocas variantes de overlay con pocos
+hits; no es el payload de los 12 miembros. Siguen excluidos del build
 static y quedan documentados como no observados para este disco, no como un
 bloqueante.
 

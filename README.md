@@ -128,6 +128,7 @@ is required. See [docs/KBM_CONTROLS.md](docs/KBM_CONTROLS.md).
 - [AC6-style controls (optional)](docs/AC6_CONTROLS.md)
 - [Keyboard and mouse (optional)](docs/KBM_CONTROLS.md)
 - [AOT native overlays (advanced, True Analogs only)](docs/AOT_OVERLAYS.md)
+- [Release notes v0.5.0](docs/RELEASE_NOTES_v0.5.0.md)
 - [Release notes v0.4.0](docs/RELEASE_NOTES_v0.4.0.md)
 
 Spanish translations: [docs/es/](docs/es/).

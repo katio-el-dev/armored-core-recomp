@@ -133,6 +133,7 @@ Documentación detallada en español:
 - [Controles estilo AC6 (opcional)](docs/es/AC6_CONTROLS.md)
 - [Teclado y mouse (opcional)](docs/es/KBM_CONTROLS.md)
 - [Overlays nativos AOT (avanzado, solo True Analogs)](docs/es/AOT_OVERLAYS.md)
+- [Notas de la versión v0.5.0](docs/es/RELEASE_NOTES_v0.5.0.md)
 - [Notas de la versión v0.4.0](docs/es/RELEASE_NOTES_v0.4.0.md)
 
 Versiones originales en inglés: [docs/](docs/).
