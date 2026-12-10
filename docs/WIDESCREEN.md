@@ -152,10 +152,12 @@ Thresholds that stop the feature and force a rework: `x_margin > 0` at 4:3,
 - **HUD/2D screen stretch and clipping (confirmed).** The Ghidra pass found
   no AC1 helper that satisfies `sprite_tag_funcs`: the SXY anchor is written
   inside the drawing function, after the function entry, and there is no
-  scratchpad store before the `jal` (report:
-  `.ai-work/widescreen-aot/ghidra-re.md`). The low-confidence tag experiment
-  emitted the tags and did not change the HUD. v1 accepts the 3D-only scope;
-  a framework/mod-level hook would be the follow-up.
+  scratchpad store before the `jal`. The pass found no `RTPS`/`RTPT` in the
+  main EXE, 311 `swc2` (59 `SXY2`) across the generated TUs, and zero
+  SXY2-to-scratchpad stores before a `jal`; the two stores it did find happen
+  inside the drawing function, after its own RTPS. The low-confidence tag
+  experiment emitted the tags and did not change the HUD. v1 accepts the
+  3D-only scope; a framework/mod-level hook would be the follow-up.
 - **The 256-wide 2D menu mode can clip the 320-wide UI** (for example the
   LOAD DATA and mission-list right column). This is part of the same 2D
   limitation, not a culling site.

@@ -153,10 +153,12 @@ Umbrales que detienen la feature y fuerzan un rework: `x_margin > 0` a 4:3,
 - **Estiramiento/recorte de HUD y pantallas 2D (confirmado).** El pase de
   Ghidra no encontró un helper de AC1 que cumpla `sprite_tag_funcs`: el ancla
   SXY se escribe dentro de la función de dibujo, después del entry, y no hay
-  store a scratchpad antes del `jal` (reporte:
-  `.ai-work/widescreen-aot/ghidra-re.md`). El experimento de tags de baja
-  confianza emitió los tags y no cambió el HUD. v1 acepta el alcance 3D-only;
-  un hook a nivel de framework/mod sería el follow-up.
+  store a scratchpad antes del `jal`. El pase no encontró `RTPS`/`RTPT` en el
+  EXE principal, 311 `swc2` (59 `SXY2`) en las TUs generadas y cero stores
+  SXY2→scratchpad antes de un `jal`; los dos stores que sí encontró ocurren
+  dentro de la función de dibujo, después de su propio RTPS. El experimento de
+  tags de baja confianza emitió los tags y no cambió el HUD. v1 acepta el
+  alcance 3D-only; un hook a nivel de framework/mod sería el follow-up.
 - **El modo de menú de 256 de ancho puede recortar la UI de 320** (por
   ejemplo la columna derecha de LOAD DATA y la lista de misiones). Es parte de
   la misma limitación 2D, no de un sitio de culling.

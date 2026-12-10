@@ -7,7 +7,7 @@ deciders:
   - armored-core-recomp maintainers (human review required)
 framework: "psxrecomp 36c2e27e (v0.3.2-alpha-3207)"
 related:
-  - ".ai-work/widescreen-aot/spec.md (FR-002, FR-008)"
+  - "Feature spec: widescreen-aot (internal FlowForge workspace; FR-002, FR-008)"
   - "docs/WIDESCREEN.md"
 ---
 
@@ -122,7 +122,8 @@ primitives have no per-primitive correction without a Ghidra pass
   writes the SXY anchor inside the drawing function, after the entry, and
   there is no scratchpad store before the `jal`, so the framework contract
   does not fit. The low-confidence tag experiment did not change the HUD.
-  Evidence: `.ai-work/widescreen-aot/ghidra-re.md`.
+  Evidence: the 2026-12-10 Ghidra pass; the public summary is in
+  `docs/WIDESCREEN.md` (Limits).
 * 21:9 is out of scope; the framework documents a 16:9 ceiling for the
   backdrops.
 * The `true-analogs` and `ac6-controls` profiles inherit the emitted sites
@@ -141,7 +142,7 @@ primitives have no per-primitive correction without a Ghidra pass
 | Wide menus (`full_2d`) | Contradicts the accepted scope: menus, BIOS, title and FMVs keep the framework's 4:3 pillarbox policy. Wide menus are a separate decision. | `psxrecomp/docs/WIDESCREEN.md` (BIOS/FMV/menus keep 4:3), decision B3 of the feature spec |
 | 21:9 (`PSX_WS_ASPECT=21:9`) | Out of scope; the framework documents a 16:9 backdrop ceiling and the acceptance criteria are written for 16:9. | feature spec O8, `psxrecomp/docs/WIDESCREEN.md` |
 | Forking `out_dir` for the widescreen profile | The three True Analogs profiles would stop sharing the generated C; the cost is duplicated builds and drift, with no benefit while the profile stays experimental. | feature spec R14 / decision P-6 |
-| Per-primitive HUD correction via `sprite_tag_funcs` | The Ghidra pass found no AC1 helper that satisfies the framework contract (the anchor is written inside the drawing function, after entry), and the low-confidence tag experiment did not change the HUD. v1 accepts the 3D-only scope; a framework/mod-level hook is the follow-up. | `.ai-work/widescreen-aot/ghidra-re.md`, rework ticket E result |
+| Per-primitive HUD correction via `sprite_tag_funcs` | The Ghidra pass found no AC1 helper that satisfies the framework contract (the anchor is written inside the drawing function, after entry), and the low-confidence tag experiment did not change the HUD. v1 accepts the 3D-only scope; a framework/mod-level hook is the follow-up. | 2026-12-10 Ghidra pass (local report); `docs/WIDESCREEN.md` Limits |
 
 ## Status
 
