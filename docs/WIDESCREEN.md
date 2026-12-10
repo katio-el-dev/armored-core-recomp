@@ -9,10 +9,11 @@ keyboard + mouse** profile. The stock, True Analogs and AC6 profiles are
 unchanged.
 
 > **v1 scope (2026-12-10):** the wide view is accepted for the **3D world**
-> (mission and the 3D garage). The **HUD and the 2D menus/loading screens are
-> still stretched or clipped**; AC1's renderer does not fit the framework's
-> per-primitive `sprite_tag_funcs` contract (see Limits). The limitation is
-> documented and tracked for a future pass.
+> (mission and the 3D garage). It is **opt-in**: the KBM profile defaults to
+> 4:3; set `PSX_WS_ASPECT=16:9` to enable it. The **HUD and the 2D
+> menus/loading screens are still stretched or clipped**; AC1's renderer does
+> not fit the framework's per-primitive `sprite_tag_funcs` contract (see
+> Limits). The limitation is documented and tracked for a future pass.
 
 > **Development status:** experimental, **3D-only in v1**. The build, the
 > runtime wiring and the automated checks are in place; the A/B found the
@@ -75,16 +76,16 @@ WS_FORCE_REGEN=1 ./bootstrap-kbm-controls.sh --disc "..." --jobs 6
 ./run-kbm-controls.sh
 ```
 
-The launcher exports `PSX_WS_ASPECT` (default `16:9`). The plugin reads it:
+The launcher exports `PSX_WS_ASPECT` (default `4:3`). The plugin reads it:
 
 | Value | Effect |
 |---|---|
-| unset / `16:9` | 16:9 window, log `widescreen mod active (16:9)` |
-| `4:3` | 4:3, log `widescreen mod active (4:3)`, widescreen margin 0 (the v0.5.0 behavior) |
-| invalid (for example `16:0`, `abc`) | warning on stderr and fallback to 16:9; the boot never aborts |
+| unset / `4:3` | 4:3, log `widescreen mod active (4:3)`, widescreen margin 0 (the v0.5.0 behavior) |
+| `16:9` | experimental 16:9 window, log `widescreen mod active (16:9)`; HUD/2D known limitation |
+| invalid (for example `16:0`, `abc`) | warning on stderr and fallback to 4:3; the boot never aborts |
 
 ```sh
-PSX_WS_ASPECT=4:3 ./run-kbm-controls.sh
+PSX_WS_ASPECT=16:9 ./run-kbm-controls.sh   # opt into the experimental wide view
 ```
 
 The plugin never writes game RAM, never touches the pad and never registers a

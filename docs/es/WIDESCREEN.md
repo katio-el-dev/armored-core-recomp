@@ -9,9 +9,10 @@ opcional **True Analogs / teclado + ratón**. Los perfiles stock, True Analogs
 y AC6 no cambian.
 
 > **Alcance v1 (2026-12-10):** la vista ancha se acepta para el **mundo 3D**
-> (misión y garaje 3D). El **HUD y los menús/pantallas 2D siguen estirados o
-> recortados**; el renderer de AC1 no encaja en el contrato por primitiva
-> `sprite_tag_funcs` del framework (ver Límites). La limitación está
+> (misión y garaje 3D). Es **opt-in**: el perfil KBM arranca en 4:3;
+> `PSX_WS_ASPECT=16:9` la activa. El **HUD y los menús/pantallas 2D siguen
+> estirados o recortados**; el renderer de AC1 no encaja en el contrato por
+> primitiva `sprite_tag_funcs` del framework (ver Límites). La limitación está
 > documentada y queda para una pasada futura.
 
 > **Estado de desarrollo:** experimental, **3D-only en v1**. El build, el
@@ -76,16 +77,16 @@ WS_FORCE_REGEN=1 ./bootstrap-kbm-controls.sh --disc "..." --jobs 6
 ./run-kbm-controls.sh
 ```
 
-El launcher exporta `PSX_WS_ASPECT` (por defecto `16:9`). El plugin lo lee:
+El launcher exporta `PSX_WS_ASPECT` (por defecto `4:3`). El plugin lo lee:
 
 | Valor | Efecto |
 |---|---|
-| sin definir / `16:9` | ventana 16:9, log `widescreen mod active (16:9)` |
-| `4:3` | 4:3, log `widescreen mod active (4:3)`, margen de widescreen 0 (el comportamiento de v0.5.0) |
-| inválido (por ejemplo `16:0`, `abc`) | aviso por stderr y fallback a 16:9; el arranque nunca aborta |
+| sin definir / `4:3` | 4:3, log `widescreen mod active (4:3)`, margen de widescreen 0 (el comportamiento de v0.5.0) |
+| `16:9` | ventana 16:9 experimental, log `widescreen mod active (16:9)`; limitación conocida en HUD/2D |
+| inválido (por ejemplo `16:0`, `abc`) | aviso por stderr y fallback a 4:3; el arranque nunca aborta |
 
 ```sh
-PSX_WS_ASPECT=4:3 ./run-kbm-controls.sh
+PSX_WS_ASPECT=16:9 ./run-kbm-controls.sh   # opt-in a la vista ancha experimental
 ```
 
 El plugin nunca escribe RAM del juego, nunca toca el pad y nunca registra un

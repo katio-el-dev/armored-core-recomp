@@ -127,7 +127,7 @@ is required. See [docs/KBM_CONTROLS.md](docs/KBM_CONTROLS.md).
 - [True Analogs (optional)](docs/TRUE_ANALOGS.md)
 - [AC6-style controls (optional)](docs/AC6_CONTROLS.md)
 - [Keyboard and mouse (optional)](docs/KBM_CONTROLS.md)
-- [Widescreen 16:9 (experimental, 3D-only; HUD/2D known limitation, True Analogs/KBM)](docs/WIDESCREEN.md)
+- [Widescreen 16:9 (experimental, 3D-only, opt-in; HUD/2D known limitation, True Analogs/KBM)](docs/WIDESCREEN.md)
 - [AOT native overlays (advanced, True Analogs only)](docs/AOT_OVERLAYS.md)
 - [Release notes v0.5.0](docs/RELEASE_NOTES_v0.5.0.md)
 - [Release notes v0.4.0](docs/RELEASE_NOTES_v0.4.0.md)

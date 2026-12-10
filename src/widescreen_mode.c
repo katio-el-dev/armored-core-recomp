@@ -15,8 +15,9 @@
  * vblank hook, no overlay handling. It only selects the host display aspect
  * and logs it.
  *
- * The aspect is read from PSX_WS_ASPECT ("W:H", default 16:9). An invalid
- * value degrades to 16:9 with a warning; it never aborts the boot.
+ * The aspect is read from PSX_WS_ASPECT ("W:H", default 4:3). An invalid
+ * value degrades to 4:3 with a warning; it never aborts the boot. Set
+ * PSX_WS_ASPECT=16:9 to opt into the experimental wide view.
  */
 
 #include "mod_plugins.h"
@@ -24,8 +25,8 @@
 #include <stdio.h>
 #include <stdlib.h>
 
-#define PSX_WS_DEFAULT_NUM 16u
-#define PSX_WS_DEFAULT_DEN  9u
+#define PSX_WS_DEFAULT_NUM 4u
+#define PSX_WS_DEFAULT_DEN 3u
 #define PSX_WS_PLUGIN_ID "local.widescreen.aspect"
 
 /* Reads PSX_WS_ASPECT and requests the fixed display aspect. Never aborts:

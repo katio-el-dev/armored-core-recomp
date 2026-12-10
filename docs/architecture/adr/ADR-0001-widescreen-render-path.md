@@ -75,11 +75,12 @@ primitives have no per-primitive correction without a Ghidra pass
 2. **The aspect is owned by a plugin, not by the TOML.** The profile ships
    `src/widescreen_mode.c`, which registers the activation plugin
    `local.widescreen.aspect` and calls `psx_mod_set_fixed_display_aspect()`
-   with the aspect read from `PSX_WS_ASPECT` (`"W:H"`, default `16:9`).
-   `[video] aspect_ratio` stays `"4:3"` — it only sizes the launcher default.
+   with the aspect read from `PSX_WS_ASPECT` (`"W:H"`, default `4:3`; set
+   `16:9` to opt into the experimental wide view). `[video] aspect_ratio`
+   stays `"4:3"` — it only sizes the launcher default.
 3. **The plugin never touches the guest**: no RAM writes, no pad transform,
    no vblank hook. It selects the host aspect and logs it. An invalid
-   `PSX_WS_ASPECT` degrades to 16:9 with a warning; it never aborts the boot.
+   `PSX_WS_ASPECT` degrades to 4:3 with a warning; it never aborts the boot.
 4. **The wide view is limited to 3D gameplay.** `gte_game_mode = true` is the
    generic gameplay detector. The HUD and the 2D menus/loading screens are
    **not corrected in v1** and are documented as a known limitation; a

@@ -68,11 +68,11 @@ The launcher is skipped by default. Pass `--launcher` to show it. The script
 accepts `--disc`, `--build-dir` and the runtime flags in
 [RUNNING.md](RUNNING.md#run-flags); `-h`/`--help` prints its usage.
 
-The launcher also exports `PSX_WS_ASPECT` (default `16:9`) for the optional
+The launcher also exports `PSX_WS_ASPECT` (default `4:3`) for the optional
 widescreen plugin: the display aspect is mod-owned on PSX, and `4:3` keeps
-the v0.5.0 behavior. The widescreen profile is experimental and **3D-only**
-in v1: the HUD and 2D menus are a known limitation. See
-[WIDESCREEN.md](WIDESCREEN.md).
+the v0.5.0 behavior. Set `PSX_WS_ASPECT=16:9` to opt into the experimental
+wide view. The widescreen profile is **3D-only** in v1: the HUD and 2D menus
+are a known limitation. See [WIDESCREEN.md](WIDESCREEN.md).
 
 ## Mapping
 

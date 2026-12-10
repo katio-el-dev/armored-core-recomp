@@ -68,11 +68,12 @@ El lanzador se omite por defecto. Use `--launcher` para mostrarlo. El script
 acepta `--disc`, `--build-dir` y los flags del runtime de
 [RUNNING.md](RUNNING.md#flags-de-ejecucion); `-h`/`--help` imprime su uso.
 
-El lanzador también exporta `PSX_WS_ASPECT` (por defecto `16:9`) para el
+El lanzador también exporta `PSX_WS_ASPECT` (por defecto `4:3`) para el
 plugin opcional de widescreen: en PSX el aspecto de display lo posee el mod,
-y `4:3` conserva el comportamiento de v0.5.0. El perfil widescreen es
-experimental y **3D-only** en v1: el HUD y los menús 2D son una limitación
-conocida. Véase [WIDESCREEN.md](WIDESCREEN.md).
+y `4:3` conserva el comportamiento de v0.5.0. Use `PSX_WS_ASPECT=16:9` para
+optar a la vista ancha experimental. El perfil widescreen es **3D-only** en
+v1: el HUD y los menús 2D son una limitación conocida. Véase
+[WIDESCREEN.md](WIDESCREEN.md).
 
 ## Mapeo
 
