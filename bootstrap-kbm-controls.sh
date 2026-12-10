@@ -125,6 +125,54 @@ fi
 
 printf '%s\n' "$DISC" > "$ROOT/.disc-path-kbm-controls"
 
+# --- AOT static overlays (FDAT) ---------------------------------------------
+# The FDAT loader's overlay images are compiled to native code from the
+# player's own disc: tools/build_fdat_static.py turns the RE slot table into
+# captures and drives the framework's static compiler. A disc that does not
+# match the slot table is simply not applicable and the build stays fully
+# interpreted; a failure WITH a matching disc aborts the bootstrap instead of
+# silently shipping an interpreted build.
+AOT_CMAKE_ARGS=()
+RESULT_AOT_STATIC="off"
+export RESULT_AOT_STATIC
+if [ "$SKIP_BUILD" -eq 0 ]; then
+    echo "==> Building AOT static overlays (FDAT)"
+    AOT_RUNTIME_ARGS=()
+    if [ -f "$BUILD_DIR/overlay_captures.json" ]; then
+        AOT_RUNTIME_ARGS+=(--runtime-captures "$BUILD_DIR/overlay_captures.json")
+        echo "==> Adding the runtime overlay captures from the previous session"
+    fi
+    set +e
+    python3 "$ROOT/tools/build_fdat_static.py" build \
+        --disc "$DISC" \
+        --game-toml "$CONFIG" \
+        --out-dir "$GEN_DIR" \
+        --cache-dir "$ROOT/.cache/aot-static" \
+        "${AOT_RUNTIME_ARGS[@]}" \
+        --jobs "$JOBS"
+    AOT_RC=$?
+    set -e
+    case "$AOT_RC" in
+        0)
+            AOT_CMAKE_ARGS+=(--cmake-extra="-DPSX_AOT_STATIC=ON")
+            RESULT_AOT_STATIC="built"
+            ;;
+        3)
+            echo "==> The disc does not match the FDAT slot table: no static overlays."
+            RESULT_AOT_STATIC="not-applicable"
+            ;;
+        *)
+            echo "error: the AOT static overlay build failed (exit $AOT_RC)." >&2
+            echo "  The disc matches the RE slot table, so this is a real failure." >&2
+            echo "  The build is aborted instead of falling back silently." >&2
+            RESULT_AOT_STATIC="failed"
+            echo "RESULT_AOT_STATIC=$RESULT_AOT_STATIC" >&2
+            exit "$AOT_RC"
+            ;;
+    esac
+fi
+echo "RESULT_AOT_STATIC=$RESULT_AOT_STATIC"
+
 if [ "$SKIP_BUILD" -eq 1 ]; then
     echo "==> Prepared. Build skipped (--skip-build)."
     exit 0
@@ -139,6 +187,7 @@ python3 "$ROOT/psxrecomp/psxrecomp_cli.py" rebuild \
     --cmake-extra="-DPSX_STAGED_GAME_CONFIG=$CONFIG" \
     --cmake-extra="-DPSX_PRELOADED_MODS=$MODS_DIR" \
     --cmake-extra="-DPSX_EXTRA_SOURCES=$EXTRA_SOURCES" \
+    "${AOT_CMAKE_ARGS[@]}" \
     "${TOOLCHAIN_ARGS[@]}"
 
 EXE="$BUILD_DIR/Armored_Core_Recompiled"

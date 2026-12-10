@@ -65,6 +65,23 @@ if(PSX_EXTRA_SOURCES)
     set(_PSX_EXTRA_ARGS EXTRAS_SOURCES ${PSX_EXTRA_SOURCES})
 endif()
 
+# --- AOT static overlay dispatcher (OFF by default) --------------------------
+# The True Analogs and KBM profiles can compile the FDAT loader's overlay
+# images to native code from the player's own disc (tools/build_fdat_static.py
+# drives psxrecomp's compile_overlays.py --static). The result is
+# <PSX_GAME_C_DIR>/overlays_static.c plus its overlays_static_NNNN.c units.
+#
+# OFF keeps the stock and AC6 builds exactly as they were: the variable is
+# not passed at all, so the framework links no static overlay (NFR-006). The
+# bootstraps turn it on only after the shards were built from a disc that
+# matches the RE slot table.
+set(PSX_AOT_STATIC OFF CACHE BOOL
+    "Link the AOT static overlay dispatcher (overlays_static.c)")
+set(_PSX_AOT_ARGS "")
+if(PSX_AOT_STATIC)
+    set(_PSX_AOT_ARGS GAME_OVERLAY_STATIC_C "${PSX_GAME_C_DIR}/overlays_static.c")
+endif()
+
 psxrecomp_add_game_runtime(psx-runtime
     PRELOADED_MODS_DIR "${PSX_PRELOADED_MODS}"
     ENABLE_SETUP_WIZARD
@@ -82,6 +99,7 @@ psxrecomp_add_game_runtime(psx-runtime
     GEN_FULL_GLOB "${PSX_GAME_C_DIR}/SCUS_941.82_full_*.c"
     CODEGEN_SETUP_SOURCES "${CMAKE_CURRENT_SOURCE_DIR}/codegen_setup.c"
     ${_PSX_EXTRA_ARGS}
+    ${_PSX_AOT_ARGS}
 )
 
 # Stage the selected game config as game.toml next to the exe. The stock build

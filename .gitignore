@@ -22,6 +22,13 @@ SCPH*.BIN
 /generated/
 /generated-trueanalogs/
 
+# AOT static overlays (generated from YOUR disc by tools/build_fdat_static.py)
+# The captures hold the game's bytes: they never leave .cache/.
+/.cache/aot-static/
+/generated*/overlays_static*.c
+/build-*/cache/
+/aot/overlays.json
+
 # Disc paths saved by the bootstrap scripts
 /.disc-path
 /.disc-path-trueanalogs
