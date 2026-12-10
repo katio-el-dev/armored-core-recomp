@@ -47,6 +47,9 @@ starvation_dump.jsonl
 # FlowForge feature workspace (local)
 /.ai-work/
 
+# Engram project marker (local tooling)
+/.engram-id
+
 # Editor / tooling
 .DS_Store
 __pycache__/
