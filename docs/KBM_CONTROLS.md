@@ -68,6 +68,12 @@ The launcher is skipped by default. Pass `--launcher` to show it. The script
 accepts `--disc`, `--build-dir` and the runtime flags in
 [RUNNING.md](RUNNING.md#run-flags); `-h`/`--help` prints its usage.
 
+The launcher also exports `PSX_WS_ASPECT` (default `16:9`) for the optional
+widescreen plugin: the display aspect is mod-owned on PSX, and `4:3` keeps
+the v0.5.0 behavior. The widescreen profile is experimental and **3D-only**
+in v1: the HUD and 2D menus are a known limitation. See
+[WIDESCREEN.md](WIDESCREEN.md).
+
 ## Mapping
 
 | Input | Guest input | Action |
@@ -198,6 +204,8 @@ psxrecomp: KBM mouse look active (integrated; sens=0.010 tau=120ms)
 
 - `src/ac6_controls.c` — AC6-style triggers plus integrated KBM mouse look;
   `local.ac6-controls.pad`.
+- `src/widescreen_mode.c` — the mod-owned fixed display aspect
+  (`local.widescreen.aspect`); see [WIDESCREEN.md](WIDESCREEN.md).
 - Manifest: `mods/kbm-controls/packages/local.kbm-controls/1.0.0/manifest.toml`.
 - The build passes that source through `PSX_EXTRA_SOURCES` and the package
   tree through `PSX_PRELOADED_MODS`.

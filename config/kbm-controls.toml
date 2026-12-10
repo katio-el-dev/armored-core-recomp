@@ -47,3 +47,40 @@ lock_mode = true
 # mouse-only and avoids drift blocking mouse capture.
 p1_device = "keyboard"
 p2_device = "auto"
+
+# --- Widescreen 16:9 (experimental) ------------------------------------------
+# The display aspect is mod-owned: the runtime clamps [video] aspect_ratio to
+# 4:3 on PSX, so the 16:9 request comes from the local.widescreen.aspect
+# plugin (src/widescreen_mode.c), controlled by PSX_WS_ASPECT (default 16:9).
+# native_wide = false is mandatory and explicit: the loader's default is true
+# and the native-wide path is software-only (a black screen in OpenGL).
+# The render path is the OpenGL squash (GTE projection + stretched present);
+# gte_game_mode is the generic gameplay detector, and auto_ui_squash /
+# hud_sprt_squash correct the HUD without stretching it.
+# Changing anything in this section invalidates the AOT overlay cache:
+# bootstrap-kbm-controls.sh fingerprints these sections and forces a full
+# regeneration (game C + overlay shards).
+# R14: this profile compiles into generated-trueanalogs/, shared with the
+# true-analogs and ac6-controls profiles. At 4:3 the widescreen margin is 0,
+# so the behavior is identical; the generated C is not byte-identical.
+
+[widescreen]
+native_wide = false
+gte_game_mode = true
+hud_sprt_squash = true
+auto_ui_squash = true
+auto_ui_anchor = "in_place"
+auto_ui_size = "proportional"
+# (Experimento E revertido: los sprite tags no corrigieron el HUD/2D;
+#  ver .ai-work/widescreen-aot/rework_ticket.md.)
+
+[widescreen.cull]
+auto_screen_x = true
+screen_w_imms = ["0x101", "0x103", "0x119"]
+screen_h_imms = ["0x121"]
+a1_sites = [
+  "0x80012768", "0x80012EA4", "0x80013CF8", "0x800143E8",
+  "0x8001451C", "0x800152FC", "0x8001FD2C", "0x80022F44",
+  "0x800240E0", "0x8002C0AC", "0x8002C788", "0x8002DD20",
+  "0x80030570",
+]

@@ -68,6 +68,12 @@ El lanzador se omite por defecto. Use `--launcher` para mostrarlo. El script
 acepta `--disc`, `--build-dir` y los flags del runtime de
 [RUNNING.md](RUNNING.md#flags-de-ejecucion); `-h`/`--help` imprime su uso.
 
+El lanzador también exporta `PSX_WS_ASPECT` (por defecto `16:9`) para el
+plugin opcional de widescreen: en PSX el aspecto de display lo posee el mod,
+y `4:3` conserva el comportamiento de v0.5.0. El perfil widescreen es
+experimental y **3D-only** en v1: el HUD y los menús 2D son una limitación
+conocida. Véase [WIDESCREEN.md](WIDESCREEN.md).
+
 ## Mapeo
 
 | Entrada | Entrada PSX | Acción |
@@ -204,6 +210,8 @@ psxrecomp: KBM mouse look active (integrated; sens=0.010 tau=120ms)
 
 - `src/ac6_controls.c` — gatillos estilo AC6 más mouse KBM integrado;
   `local.ac6-controls.pad`.
+- `src/widescreen_mode.c` — el aspecto de display fijo propiedad del mod
+  (`local.widescreen.aspect`); véase [WIDESCREEN.md](WIDESCREEN.md).
 - Manifiesto: `mods/kbm-controls/packages/local.kbm-controls/1.0.0/manifest.toml`.
 - El build pasa esa fuente por `PSX_EXTRA_SOURCES` y el árbol de paquetes por
   `PSX_PRELOADED_MODS`.

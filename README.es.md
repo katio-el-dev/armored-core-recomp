@@ -132,6 +132,7 @@ Documentación detallada en español:
 - [True Analogs (opcional)](docs/es/TRUE_ANALOGS.md)
 - [Controles estilo AC6 (opcional)](docs/es/AC6_CONTROLS.md)
 - [Teclado y mouse (opcional)](docs/es/KBM_CONTROLS.md)
+- [Widescreen 16:9 (experimental, 3D-only; limitación conocida en HUD/2D, True Analogs/teclado)](docs/es/WIDESCREEN.md)
 - [Overlays nativos AOT (avanzado, solo True Analogs)](docs/es/AOT_OVERLAYS.md)
 - [Notas de la versión v0.5.0](docs/es/RELEASE_NOTES_v0.5.0.md)
 - [Notas de la versión v0.4.0](docs/es/RELEASE_NOTES_v0.4.0.md)

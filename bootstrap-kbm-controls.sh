@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Build the optional keyboard + mouse controls profile on top of True Analogs.
 # The PPF patch and the patched disc/EXE are NOT distributed with this repo.
-# See docs/KBM_CONTROLS.md.
+# See docs/KBM_CONTROLS.md and docs/WIDESCREEN.md.
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -9,7 +9,7 @@ CONFIG="$ROOT/config/kbm-controls.toml"
 BUILD_DIR="${BUILD_DIR:-$ROOT/build-kbm-controls}"
 GEN_DIR="$ROOT/generated-trueanalogs"
 MODS_DIR="$ROOT/mods/kbm-controls"
-EXTRA_SOURCES="$ROOT/src/ac6_controls.c"
+EXTRA_SOURCES="$ROOT/src/ac6_controls.c;$ROOT/src/widescreen_mode.c"
 KEYBINDS="$ROOT/config/kbm-keybinds.ini"
 JOBS="${JOBS:-$( (nproc 2>/dev/null || echo 6) )}"
 [ "$JOBS" -gt 6 ] && JOBS=6
@@ -30,10 +30,34 @@ Usage: ./bootstrap-kbm-controls.sh --disc <patched cue> [options]
   --skip-build      Prepare/reuse game C only; do not compile the runtime
   -h, --help        Show this help
 
+Environment:
+  WS_FORCE_REGEN=1  Force the True Analogs C and the AOT static overlays to be
+                    regenerated even when the [widescreen] fingerprint did not
+                    change (escape hatch after a manual edit).
+
 The KBM profile reuses generated-trueanalogs/ (same patched EXE) and adds
-the local.ac6-controls plugin (AC6 triggers plus KBM mouse look). The patch and
-the patched disc/EXE are third-party and are not distributed with this repository.
+the local.ac6-controls plugin (AC6 triggers plus KBM mouse look) and the
+local.widescreen plugin (mod-owned 16:9 display aspect, see
+docs/WIDESCREEN.md). The patch and the patched disc/EXE are third-party and
+are not distributed with this repository.
 EOF
+}
+
+# sha256 of the [widescreen] / [widescreen.*] sections of the profile config,
+# ignoring comment and blank lines. The fingerprint changes when a widescreen
+# key or value changes; a comment inside the section does not change it.
+ws_fingerprint() {
+    local config="${1:-$CONFIG}"
+    awk '
+        /^\[/ {
+            in_ws = ($0 ~ /^\[widescreen(\.[^]]*)?\][[:space:]]*$/)
+            next
+        }
+        !in_ws { next }
+        /^[[:space:]]*#/ { next }
+        /^[[:space:]]*$/ { next }
+        { print }
+    ' "$config" | sha256sum | awk '{print $1}'
 }
 
 while [ $# -gt 0 ]; do
@@ -56,6 +80,9 @@ esac
 export CMAKE_BUILD_PARALLEL_LEVEL="$JOBS"
 BUILD_DIR="$(realpath -m "$BUILD_DIR")"
 GEN_DIR="$(realpath -m "$GEN_DIR")"
+# Fingerprint seal of the [widescreen*] sections of the profile config. It
+# describes the generated directory, not the repository, and is never committed.
+WS_SEAL="$GEN_DIR/.widescreen.sha256"
 
 if [ -z "$DISC" ]; then
     if [ -f "$ROOT/.disc-path-kbm-controls" ]; then
@@ -78,8 +105,12 @@ command -v python3 >/dev/null || { echo "error: python3 not found." >&2; exit 2;
 [ -f "$CONFIG" ] || { echo "error: config not found: $CONFIG" >&2; exit 2; }
 [ -f "$MODS_DIR/packages/local.kbm-controls/1.0.0/manifest.toml" ] || {
     echo "error: KBM controls manifest not found under $MODS_DIR" >&2; exit 2; }
+[ -f "$MODS_DIR/packages/local.widescreen/1.0.0/manifest.toml" ] || {
+    echo "error: widescreen manifest not found under $MODS_DIR" >&2; exit 2; }
 [ -f "$ROOT/src/ac6_controls.c" ] || {
     echo "error: AC6 plugin source not found: $ROOT/src/ac6_controls.c" >&2; exit 2; }
+[ -f "$ROOT/src/widescreen_mode.c" ] || {
+    echo "error: widescreen plugin source not found: $ROOT/src/widescreen_mode.c" >&2; exit 2; }
 [ -f "$KEYBINDS" ] || { echo "error: keybinds template not found: $KEYBINDS" >&2; exit 2; }
 
 if [ ! -f "$ROOT/psxrecomp/psxrecomp_cli.py" ] || [ ! -f "$ROOT/recomp-ui/recomp_ui.cmake" ]; then
@@ -100,7 +131,32 @@ if command -v cmake >/dev/null 2>&1 && command -v ninja >/dev/null 2>&1 \
     TOOLCHAIN_ARGS=(--no-toolchain-download)
 fi
 
-if [ ! -f "$GEN_DIR/SCUS_941.82_dispatch.c" ]; then
+# --- Widescreen fingerprint guard -------------------------------------------
+# Neither the "dispatch.c exists" gate nor the AOT receipt looks at
+# [widescreen]: a change of a1_sites (or of any other widescreen key) would
+# silently reuse stale game C and stale overlay shards. The fingerprint of the
+# [widescreen*] sections is sealed in the generated directory; a mismatch (or
+# a missing seal over an existing generated tree) forces a full regeneration.
+WS_HASH="$(ws_fingerprint)"
+WS_REGEN=0
+WS_REGEN_REASON=""
+if [ "${WS_FORCE_REGEN:-0}" != "0" ]; then
+    WS_REGEN=1
+    WS_REGEN_REASON="WS_FORCE_REGEN=1"
+elif [ -f "$WS_SEAL" ]; then
+    if [ "$(cat "$WS_SEAL")" != "$WS_HASH" ]; then
+        WS_REGEN=1
+        WS_REGEN_REASON="the [widescreen] fingerprint changed"
+    fi
+elif [ -f "$GEN_DIR/SCUS_941.82_dispatch.c" ]; then
+    WS_REGEN=1
+    WS_REGEN_REASON="the [widescreen] fingerprint seal is missing"
+fi
+if [ "$WS_REGEN" -eq 1 ]; then
+    echo "==> Widescreen regeneration required: $WS_REGEN_REASON"
+fi
+
+if [ "$WS_REGEN" -eq 1 ] || [ ! -f "$GEN_DIR/SCUS_941.82_dispatch.c" ]; then
     echo "==> Generating True Analogs C (patched disc)"
     GEN_ARGS=(generate --config "$CONFIG" --project-root "$ROOT" --disc "$DISC")
     GEN_ARGS+=("${TOOLCHAIN_ARGS[@]}")
@@ -142,6 +198,14 @@ if [ "$SKIP_BUILD" -eq 0 ]; then
         AOT_RUNTIME_ARGS+=(--runtime-captures "$BUILD_DIR/overlay_captures.json")
         echo "==> Adding the runtime overlay captures from the previous session"
     fi
+    AOT_FORCE_ARGS=()
+    if [ "$WS_REGEN" -eq 1 ]; then
+        # The AOT receipt is keyed on the captures sha256, which does not
+        # depend on [widescreen]: without --force the stale shards would be
+        # reused and the profile would stay inert.
+        AOT_FORCE_ARGS=(--force)
+        echo "==> Forcing the AOT overlay rebuild (widescreen regeneration)"
+    fi
     set +e
     python3 "$ROOT/tools/build_fdat_static.py" build \
         --disc "$DISC" \
@@ -149,6 +213,7 @@ if [ "$SKIP_BUILD" -eq 0 ]; then
         --out-dir "$GEN_DIR" \
         --cache-dir "$ROOT/.cache/aot-static" \
         "${AOT_RUNTIME_ARGS[@]}" \
+        "${AOT_FORCE_ARGS[@]}" \
         --jobs "$JOBS"
     AOT_RC=$?
     set -e
@@ -170,6 +235,10 @@ if [ "$SKIP_BUILD" -eq 0 ]; then
             exit "$AOT_RC"
             ;;
     esac
+    # The seal is written only after a successful (or not-applicable) AOT
+    # build: it says that the generated tree matches this [widescreen].
+    mkdir -p "$GEN_DIR"
+    printf '%s\n' "$WS_HASH" > "$WS_SEAL"
 fi
 echo "RESULT_AOT_STATIC=$RESULT_AOT_STATIC"
 

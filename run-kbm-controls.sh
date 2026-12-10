@@ -35,8 +35,13 @@ Environment:
   PSX_KBM_DOUBLE_BOOST_PRESS_FRAMES / _GAP_FRAMES / _HOLD_FRAMES
                      Double-boost timing (defaults 2 / 2 / 4 frames). HOLD is
                      the minimum second press; holding Space keeps Cross down.
+  PSX_WS_ASPECT      Fixed display aspect as "W:H" (default 16:9). The
+                     widescreen plugin owns the aspect; "4:3" reproduces the
+                     v0.5.0 behavior (no widescreen margin). See
+                     docs/WIDESCREEN.md.
 
-See docs/KBM_CONTROLS.md and docs/RUNNING.md for the full table.
+See docs/KBM_CONTROLS.md, docs/WIDESCREEN.md and docs/RUNNING.md for the full
+table.
 EOF
 }
 
@@ -87,6 +92,9 @@ echo "Mouse:            relative capture hides the pointer while captured; click
 echo "Patch:            third-party; not distributed. See docs/KBM_CONTROLS.md"
 export PSX_KBM_MOUSE="${PSX_KBM_MOUSE:-1}"
 export PSX_KBM_DOUBLE_BOOST="${PSX_KBM_DOUBLE_BOOST:-1}"
+# The display aspect is mod-owned (the runtime clamps the TOML aspect to 4:3),
+# so the plugin reads it from the environment. 4:3 keeps the v0.5.0 behavior.
+export PSX_WS_ASPECT="${PSX_WS_ASPECT:-16:9}"
 exec ./Armored_Core_Recompiled \
     --game "$BUILD_DIR/game.toml" \
     --disc "$DISC" \
